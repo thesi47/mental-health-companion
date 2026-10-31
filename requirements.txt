@@ -1,0 +1,26 @@
+# Each person edits ONLY their own block. Keep the blocks separate to avoid merge conflicts.
+# Versions are intentionally unpinned for now; pin them once both laptops work (Sprint 6).
+
+# ===== backend =====
+python-dotenv
+pandas
+numpy
+scikit-learn
+joblib
+pytest
+# Uncomment each group when its sprint starts (heavy installs; frontend laptop does not need them):
+# -- Sprint 1: text emotion (DistilBERT inference) --
+# transformers
+# torch
+# -- Sprint 2: speech emotion --
+# librosa
+# soundfile
+# tensorflow
+# -- Sprint 5: database (pick one MySQL driver and note it in the decision log) --
+# mysql-connector-python
+
+# ===== frontend =====
+streamlit
+pandas
+altair
+# plotly   # optional alternative to altair

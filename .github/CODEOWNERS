@@ -1,0 +1,20 @@
+# Replace the placeholders with the real GitHub usernames (see README "Team").
+# @backend-username  -> Shawon Islam
+# @frontend-username -> Tanvir Hasan Akash
+
+/src/                @backend-username
+/config/             @backend-username
+/notebooks/          @backend-username
+/tests/backend/      @backend-username
+/docs/backend/       @backend-username
+/app.py              @frontend-username
+/pages/              @frontend-username
+/ui/                 @frontend-username
+/assets/             @frontend-username
+/tests/frontend/     @frontend-username
+/docs/frontend/      @frontend-username
+
+# Contract files: both must review
+/src/schemas.py      @backend-username @frontend-username
+/src/services.py     @backend-username @frontend-username
+/docs/shared/        @backend-username @frontend-username

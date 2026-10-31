@@ -1,0 +1,20 @@
+# secrets
+.env
+
+# data and models (large)
+data/*
+!data/.gitkeep
+models/*
+!models/.gitkeep
+!models/README.md
+
+# python and notebooks
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+venv/
+.venv/
+
+# audio (user recordings must never be committed)
+*.wav
+*.mp3
