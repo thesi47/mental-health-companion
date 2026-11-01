@@ -1,6 +1,9 @@
 # secrets
 .env
 
+# local role file for AI assistants (one word: backend or frontend)
+.role
+
 # data and models (large)
 data/*
 !data/.gitkeep
