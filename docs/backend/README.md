@@ -73,7 +73,7 @@ Nothing has been built yet (all items are Backlog in the guide). Tick a box only
 
 ### Sprint 0 — Foundation → `v0.0` · [sprint file](sprints/sprint-0.md)
 - [x] BE-001 Repository skeleton (Must, S) — *folder scaffold is provided; push the first commit*
-- [ ] BE-002 Settings and mock switches (Must, S)
+- [x] BE-002 Settings and mock switches (Must, S)
 - [ ] BE-003 Data contract `schemas.py` (Must, S) — shared
 - [ ] BE-004 Services with mock data (Must, M)
 - [ ] Emotion label list proposed · [ ] Text dataset picked
@@ -118,7 +118,7 @@ Nothing has been built yet (all items are Backlog in the guide). Tick a box only
 - [ ] BE-031 Final results log (Must, S)
 - [ ] Later: BE-032 Bangla text support (Could, L) — only if time remains
 
-**Progress: 1 of 31 planned features done** (BE-001…BE-031; BE-032 is "Later").
+**Progress: 2 of 31 planned features done** (BE-001…BE-031; BE-032 is "Later").
 Priority: Must = project fails without it · Should = important · Could = nice to have. Size: S ≈ half a day, M = 1–2 days, L = 3+ days.
 
 ## Working with an AI assistant
