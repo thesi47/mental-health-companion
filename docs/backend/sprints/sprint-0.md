@@ -74,7 +74,7 @@ Training, real predictions, database.
 Python basics (cs50.harvard.edu/python) · Git (learngitbranching.js.org) · Google Colab and notebooks (colab.research.google.com).
 
 ## Status
-- [x] BE-001 · [x] BE-002 · [ ] BE-003 · [ ] BE-004 · [ ] Frontend approved contract · [ ] Label list proposed · [ ] Text dataset picked · [ ] Sprint review done · [ ] `v0.0` tagged · [ ] Retrospective written
+- [x] BE-001 · [x] BE-002 · [x] BE-003 · [ ] BE-004 · [ ] Frontend approved contract · [ ] Label list proposed · [ ] Text dataset picked · [ ] Sprint review done · [ ] `v0.0` tagged · [ ] Retrospective written
 
 ## Prompt starters for your AI assistant
 > "Read `docs/backend/sprints/sprint-0.md` and `docs/shared/contract.md`. Create `config/settings.py` (reads `.env`, MOCK switches), `src/schemas.py` (7 dataclasses + ServiceError), `src/mock_data.py`, and `src/services.py` with all 10 contract functions returning mock data when their MOCK switch is on and lazy-importing the real implementation otherwise. No Streamlit code."
