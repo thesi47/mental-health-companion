@@ -76,7 +76,7 @@ Nothing has been built yet (all items are Backlog in the guide). Tick a box only
 - [x] BE-002 Settings and mock switches (Must, S)
 - [x] BE-003 Data contract `schemas.py` (Must, S) — shared
 - [x] BE-004 Services with mock data (Must, M)
-- [ ] Emotion label list proposed · [ ] Text dataset picked
+- [x] Emotion label list proposed · [x] Text dataset picked
 
 ### Sprint 1 — Text emotion → `v0.1` · Defense 1 · [sprint file](sprints/sprint-1.md)
 - [ ] BE-005 Text dataset and EDA (Must, M)
