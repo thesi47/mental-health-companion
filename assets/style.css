@@ -1,0 +1,33 @@
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap");
+
+/* Calm, high-legibility theme. Components set their own text and background colors,
+   so they stay readable in both the light and dark Streamlit themes. */
+:root {
+  --mhc-teal: #1f6b73;
+  --mhc-ink: #14363b;
+}
+
+html, body, [class*="css"], .stMarkdown, .stTextInput, .stButton {
+  font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+h1, h2, h3 { letter-spacing: 0; }
+
+.disclaimer {
+  background: #e4f0f1;
+  color: var(--mhc-ink);
+  border-left: 4px solid var(--mhc-teal);
+  border-radius: 4px;
+  padding: 0.6rem 0.9rem;
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+/* Risk badges: always paired with a text label in the markup. */
+.risk-badge { display: inline-block; padding: 0.2rem 0.7rem; border-radius: 999px; font-weight: 700; }
+.risk-low      { background: #ddf0e3; color: #17432a; border: 1px solid #17432a; }
+.risk-moderate { background: #fbebc8; color: #5a3b00; border: 1px solid #5a3b00; }
+.risk-high     { background: #f8d9d6; color: #6b1410; border: 1px solid #6b1410; }
+
+:focus-visible { outline: 3px solid var(--mhc-teal); outline-offset: 2px; }
