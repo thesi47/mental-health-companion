@@ -26,3 +26,6 @@
 
 - 2026-11-01 · backend · `docs/shared/decisions.md` was missing from the repo although `AGENTS.md` and `CLAUDE.md` tell assistants to read it, so it was added with the proposed defaults unchanged.
 - 2026-11-01 · backend · `.role` was added to `.gitignore`: `CLAUDE.md` describes it as git-ignored, but the scaffold's `.gitignore` did not list it.
+- 2026-11-01 · backend · `config/settings.py` reads the scaffold's env names `ALLOWED_AUDIO_FORMATS` and `MAX_AUDIO_SECONDS`. Extra keys were added to `.env.example`: `USER_AUDIO_DIR`, `MODELS_DIR`, `HELPLINES_PATH`, `RISK_MODERATE_THRESHOLD`, `RISK_HIGH_THRESHOLD`. The risk thresholds (0.40 / 0.70) are placeholders to be tuned in Sprint 3.
+- 2026-11-01 · backend · An invalid value in `.env` (for example `MOCK_TEXT=maybe`) falls back to the default with a warning instead of crashing the app.
+- 2026-11-01 · backend · `tests/backend/conftest.py` puts the project root on `sys.path` so tests can import `config` and `src`.
