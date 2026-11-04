@@ -39,12 +39,12 @@ Be able to open the app on both laptops, see every page in the menu with the dis
 | FE-004 | Disclaimer banner | Reusable component on every page: support tool, not a diagnosis (`ui/components.py`) | Must | S |
 
 ## Tasks (from the tracker)
-- [ ] **FT-001** Clone repo, run a hello Streamlit page — `frontend/hello-app`
+- [x] **FT-001** Clone repo, run a hello Streamlit page — `frontend/hello-app`
 - [ ] **FT-002** Sketch wireframes of all pages — `docs/wireframes`
-- [ ] **FT-003** Create `app.py` navigation and empty pages — `frontend/skeleton`
-- [ ] **FT-004** Theme, logo and `style.css` — `frontend/theme`
-- [ ] **FT-005** Disclaimer component — `frontend/disclaimer`
-- [ ] **FT-006** Review `schemas.py` and approve or comment — `shared/contract-v1` (review)
+- [x] **FT-003** Create `app.py` navigation and empty pages — `frontend/skeleton`
+- [x] **FT-004** Theme, logo and `style.css` — `frontend/theme`
+- [x] **FT-005** Disclaimer component — `frontend/disclaimer`
+- [x] **FT-006** Review `schemas.py` and approve or comment — `shared/contract-v1` (review)
 
 ## Needs from backend
 Contract + mock services merged to `main` (BE-003, BE-004). Until then, build navigation and layout with no service calls.
@@ -74,7 +74,7 @@ Branches `frontend/FE-001-skeleton`, `frontend/FE-003-theme`, etc. Backend tags 
 Python basics (cs50.harvard.edu/python) · Git (learngitbranching.js.org) · Streamlit docs (docs.streamlit.io) · Wireframing (figma.com, free plan).
 
 ## Status
-- [ ] FE-001 · [ ] FE-002 · [ ] FE-003 · [ ] FE-004 · [ ] Contract approved · [ ] Sprint review done · [ ] Retrospective written
+- [x] FE-001 · [ ] FE-002 · [x] FE-003 · [x] FE-004 · [x] Contract approved · [ ] Sprint review done · [ ] Retrospective written
 
 ## Prompt starters for your AI assistant
 > "Read `docs/frontend/sprints/sprint-0.md` and `docs/shared/contract.md`. Create `app.py` with Streamlit multipage navigation and four empty pages in `pages/`, each showing a reusable `disclaimer()` from `ui/components.py`. Follow the golden rules; do not import anything from `src` yet."

@@ -65,11 +65,11 @@ The Chat page calls **`process_message(user_id, text=..., audio_path=...)`** onc
 Nothing has been built yet (all items are Backlog in the guide). Tick a box only when the feature meets the **Definition of Done** below, and update the sprint file and the guide's tracker at the same time.
 
 ### Sprint 0 — Foundation → `v0.0` · [sprint file](sprints/sprint-0.md)
-- [ ] FE-001 Streamlit skeleton (Must, S)
+- [x] FE-001 Streamlit skeleton (Must, S)
 - [ ] FE-002 Wireframes (Must, S)
-- [ ] FE-003 Theme and assets (Should, S)
-- [ ] FE-004 Disclaimer banner (Must, S)
-- [ ] Contract reviewed and approved
+- [x] FE-003 Theme and assets (Should, S)
+- [x] FE-004 Disclaimer banner (Must, S)
+- [x] Contract reviewed and approved
 
 ### Sprint 1 — Text emotion → `v0.1` · Defense 1 · [sprint file](sprints/sprint-1.md)
 - [ ] FE-005 Chat page (text) (Must, M)
@@ -106,7 +106,7 @@ Nothing has been built yet (all items are Backlog in the guide). Tick a box only
 - [ ] FE-026 Screenshots and demo video (Must, S)
 - [ ] Later: FE-027 Dark mode (Could, S) — only if time remains
 
-**Progress: 0 of 26 planned features done** (FE-001…FE-026; FE-027 is "Later").
+**Progress: 3 of 26 planned features done** (FE-001…FE-026; FE-027 is "Later").
 Priority: Must = project fails without it · Should = important · Could = nice to have. Size: S ≈ half a day, M = 1–2 days, L = 3+ days.
 
 ## Working with an AI assistant
