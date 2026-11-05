@@ -210,7 +210,7 @@ def test_empty_text_in_crisis_check_raises():
 
 # --- risk ---------------------------------------------------------------------------------
 @pytest.mark.parametrize("label, level", [("happy", "low"), ("neutral", "low"), ("stressed", "moderate"),
-                                           ("sad", "moderate"), ("depressed", "high")])
+                                           ("sad", "moderate")])
 def test_every_risk_level_is_reachable(label, level):
     risk = services.calculate_risk("anna", emotion(label))
     assert isinstance(risk, RiskResult)
@@ -309,7 +309,7 @@ def test_process_message_propagates_audio_errors(tmp_path):
 
 def test_trend_is_based_on_previous_messages():
     first = services.process_message("anna", text=mock_data.DEMO_MESSAGES["happy"])
-    second = services.process_message("anna", text=mock_data.DEMO_MESSAGES["depressed"])
+    second = services.process_message("anna", text=mock_data.DEMO_MESSAGES["high_risk"])
     third = services.process_message("anna", text=mock_data.DEMO_MESSAGES["happy"])
     assert (first.risk.trend, second.risk.trend, third.risk.trend) == ("steady", "rising", "falling")
 
@@ -463,3 +463,39 @@ def test_no_streamlit_code_inside_src():
         source = path.read_text(encoding="utf-8")
         assert not re.search(r"^\s*(import|from)\s+streamlit", source, re.M), path
         assert not re.search(r"\bst\.\w+\(", source), path
+
+
+# --- the "depressed" label is not a classifier label (decision 1) -----------------------------
+def test_depressed_is_not_a_label():
+    assert "depressed" not in EMOTION_LABELS
+    assert "depressed" not in mock_data.DEMO_MESSAGES
+
+
+def test_high_risk_demo_gives_a_high_risk_without_a_crisis_flag():
+    text = mock_data.DEMO_MESSAGES["high_risk"]
+    result = services.analyze_text(text)
+    assert result.emotion == "sad" and result.confidence >= 0.90
+    assert not services.check_crisis(text).is_crisis
+    turn = services.process_message("anna", text=text)
+    assert turn.risk.level == "high" and not turn.crisis.is_crisis
+    assert any("professional" in tip or "trust" in tip for tip in turn.reply.suggestions)
+
+
+def test_ordinary_sad_text_stays_moderate():
+    risk = services.calculate_risk("anna", services.analyze_text(mock_data.DEMO_MESSAGES["sad"]))
+    assert risk.level == "moderate"
+
+
+@pytest.mark.parametrize("text", [
+    "Everything feels hopeless", "I feel numb and empty", "There is no point", "I can't go on like this",
+    "I am so stressed about my exam deadline, I am overwhelmed and anxious and worried",
+    "I'm angry, furious, mad and I hate it", "I am sad, crying, lonely and upset",
+])
+def test_no_mock_output_uses_a_dropped_label(text):
+    result = services.analyze_text(text)
+    assert result.emotion in EMOTION_LABELS and set(result.all_scores) == set(EMOTION_LABELS)
+
+
+def test_mock_history_only_uses_current_labels():
+    for user in ("anna", "ben", "carol"):
+        assert {r.emotion for r in services.get_history(user, 30)} <= set(EMOTION_LABELS)

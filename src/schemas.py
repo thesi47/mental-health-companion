@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 
 # --- Allowed values (decisions 1 and 2) ---------------------------------------------
-EMOTION_LABELS: tuple[str, ...] = ("happy", "sad", "stressed", "angry", "depressed", "neutral")
+EMOTION_LABELS: tuple[str, ...] = ("happy", "sad", "stressed", "angry", "neutral")
 RISK_LEVELS: tuple[str, ...] = ("low", "moderate", "high")
 RISK_TRENDS: tuple[str, ...] = ("rising", "steady", "falling")
 SOURCES: tuple[str, ...] = ("text", "speech")
