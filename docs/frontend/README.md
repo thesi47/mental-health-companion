@@ -72,10 +72,10 @@ Nothing has been built yet (all items are Backlog in the guide). Tick a box only
 - [x] Contract reviewed and approved
 
 ### Sprint 1 — Text emotion → `v0.1` · Defense 1 · [sprint file](sprints/sprint-1.md)
-- [ ] FE-005 Chat page (text) (Must, M)
-- [ ] FE-006 Emotion result card (Must, S)
-- [ ] FE-007 Loading and error states (Must, S)
-- [ ] FE-008 Model results page (Should, M)
+- [x] FE-005 Chat page (text) (Must, M)
+- [x] FE-006 Emotion result card (Must, S)
+- [x] FE-007 Loading and error states (Must, S)
+- [x] FE-008 Model results page (Should, M)
 
 ### Sprint 2 — Speech emotion → `v0.2` · [sprint file](sprints/sprint-2.md)
 - [ ] FE-009 Audio upload and record (Must, M)
@@ -106,7 +106,7 @@ Nothing has been built yet (all items are Backlog in the guide). Tick a box only
 - [ ] FE-026 Screenshots and demo video (Must, S)
 - [ ] Later: FE-027 Dark mode (Could, S) — only if time remains
 
-**Progress: 3 of 26 planned features done** (FE-001…FE-026; FE-027 is "Later").
+**Progress: 7 of 26 planned features done** (FE-001…FE-026; FE-027 is "Later").
 Priority: Must = project fails without it · Should = important · Could = nice to have. Size: S ≈ half a day, M = 1–2 days, L = 3+ days.
 
 ## Working with an AI assistant

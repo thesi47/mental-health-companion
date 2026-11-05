@@ -78,7 +78,7 @@ Audio, risk badge, crisis banner, coping tips, database, dashboard.
 Streamlit widgets and session state (Streamlit official YouTube) · Pandas for tables/charts (kaggle.com/learn/pandas).
 
 ## Status
-- [ ] FE-005 · [ ] FE-006 · [ ] FE-007 · [ ] FE-008 · [ ] Tested with real `analyze_text` · [ ] Integration checklist (`analyze_text`) ticked · [ ] Sprint review done · [ ] Retrospective written
+- [x] FE-005 · [x] FE-006 · [x] FE-007 · [x] FE-008 · [ ] Tested with real `analyze_text` · [ ] Integration checklist (`analyze_text`) ticked · [ ] Sprint review done · [ ] Retrospective written
 
 ## Prompt starters for your AI assistant
 > "Read `docs/frontend/sprints/sprint-1.md` and `docs/shared/contract.md`. Build `pages/1_Chat.py` with `st.chat_input`, calling `process_message` from `src.services`, and an `emotion_card` in `ui/components.py` showing label, emoji and a confidence bar. Catch `ServiceError`. Work with `MOCK_TEXT=true` first."
