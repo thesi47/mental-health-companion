@@ -72,7 +72,7 @@ def test_service_error_is_a_plain_exception_with_a_message():
 
 
 def test_allowed_values_follow_the_decisions():
-    assert schemas.EMOTION_LABELS == ("happy", "sad", "stressed", "angry", "depressed", "neutral")
+    assert schemas.EMOTION_LABELS == ("happy", "sad", "stressed", "angry", "neutral")
     assert schemas.RISK_LEVELS == ("low", "moderate", "high")
     assert schemas.RISK_TRENDS == ("rising", "steady", "falling")
     assert schemas.SOURCES == ("text", "speech")

@@ -6,20 +6,20 @@
 
 | # | Decision | Default (proposed) | Owner | Status |
 |---|----------|--------------------|-------|--------|
-| 1 | Emotion labels | **Proposed change (needs Tanvir's approval):** the text classifier predicts `happy`, `sad`, `stressed`, `angry`, `neutral`. `depressed` is **not** a classifier label: no suitable public dataset has it without diagnostic-style classes, so it is handled as a risk concept by the Sprint 3 scorer. Until approved, `src/schemas.py` and the mock data still contain `depressed`. Mapping details below. | Backend proposes, both approve | Proposed |
-| 2 | Risk levels | `low`, `moderate`, `high`. Trend: `rising`, `steady`, `falling`. Colors chosen by frontend (green / amber / red family) and always shown with the word. | Frontend | Proposed |
-| 3 | User identity | Nickname typed by the user; backend stores a hashed/anonymous id derived from it. No real names or phone numbers. | Both | Proposed |
-| 4 | Audio limits | Formats `wav`, `mp3`; max length 30 seconds. Single constants in `config/settings.py` (backend) and `ui/` (frontend). | Both | Proposed |
+| 1 | Emotion labels | `happy`, `sad`, `stressed`, `angry`, `neutral`. `depressed` is **not** a classifier label: no suitable public dataset has it without diagnostic-style classes, so it is handled as a risk concept by the Sprint 3 scorer. Dataset labels are mapped onto these (see the mapping below); unmappable classes are dropped and recorded. | Backend proposes, both approve | Agreed |
+| 2 | Risk levels | `low`, `moderate`, `high`. Trend: `rising`, `steady`, `falling`. Colors chosen by frontend (green / amber / red family) and always shown with the word. | Frontend | Agreed |
+| 3 | User identity | Nickname typed by the user; backend stores a hashed/anonymous id derived from it. No real names or phone numbers. | Both | Agreed |
+| 4 | Audio limits | Formats `wav`, `mp3`; max length 30 seconds. Single constants in `config/settings.py` (backend) and `ui/` (frontend). | Both | Agreed |
 | 5 | Language | English only. | Both | Decided in guide |
-| 6 | Model sharing | Google Drive (or HuggingFace Hub); link in `models/README.md`. | Backend | Proposed |
-| 7 | `ServiceError` location | Defined in `src/schemas.py` and re-exported by `src/services.py`. | Both | Proposed |
-| 8 | Audio hand-off | Frontend saves the upload to `data/user_audio/<random>.wav` (git-ignored) and passes the path; backend deletes it after analysis, even on failure. | Both | Proposed |
-| 9 | `docs/results/` format | `text_models.csv`, `speech_models.csv` with columns `model,accuracy,macro_f1,dataset,date`; confusion matrices as `<model>_confusion.csv` (rows = true, columns = predicted, header = labels). | Backend | Proposed |
-| 10 | Mock switch mapping | `MOCK_TEXT`→`analyze_text`; `MOCK_SPEECH`→`analyze_audio`, `get_audio_preview_data`; `MOCK_RISK`→`calculate_risk`, `check_crisis`; `MOCK_CHATBOT`→`get_reply`; `MOCK_DB`→`get_history`, `get_mood_summary`, `delete_user_data`. `process_message` combines whichever are real. | Backend | Proposed |
-| 11 | Interim risk history (before Sprint 5) | In-memory per-user list behind a small interface; replaced by the database in Sprint 5. | Backend | Proposed |
-| 12 | Raw message storage | Do **not** store raw message text or audio; store only emotion, confidence, risk score/level, source, timestamp. | Both | Proposed |
+| 6 | Model sharing | Google Drive (or HuggingFace Hub); link in `models/README.md`. | Backend | Agreed |
+| 7 | `ServiceError` location | Defined in `src/schemas.py` and re-exported by `src/services.py`. | Both | Agreed |
+| 8 | Audio hand-off | Frontend saves the upload to `data/user_audio/<random>.wav` (git-ignored) and passes the path; backend deletes it after analysis, even on failure. | Both | Agreed |
+| 9 | `docs/results/` format | `text_models.csv`, `speech_models.csv` with columns `model,accuracy,macro_f1,dataset,date`; confusion matrices as `<model>_confusion.csv` (rows = true, columns = predicted, header = labels). | Backend | Agreed |
+| 10 | Mock switch mapping | `MOCK_TEXT`→`analyze_text`; `MOCK_SPEECH`→`analyze_audio`, `get_audio_preview_data`; `MOCK_RISK`→`calculate_risk`, `check_crisis`; `MOCK_CHATBOT`→`get_reply`; `MOCK_DB`→`get_history`, `get_mood_summary`, `delete_user_data`. `process_message` combines whichever are real. | Backend | Agreed |
+| 11 | Interim risk history (before Sprint 5) | In-memory per-user list behind a small interface; replaced by the database in Sprint 5. | Backend | Agreed |
+| 12 | Raw message storage | Do **not** store raw message text or audio; store only emotion, confidence, risk score/level, source, timestamp. | Both | Agreed |
 | 13 | Sprint length and review day | _Fill in._ | Both | Open |
-| 14 | Text dataset | Main: **GoEmotions** (Reddit, 27 emotions plus neutral), single-label examples only, mapped to the project labels. Quick baseline: **dair-ai/emotion** (Twitter, 6 labels, 20k examples). Optional for `stressed`: **Dreaddit** (Reddit, stress or not). Licenses are not confirmed: see "Dataset checks" below. | Backend | Agreed (backend) |
+| 14 | Text dataset | Main: **GoEmotions** (Reddit, 27 emotions plus neutral), single-label examples only, mapped to the project labels. Quick baseline: **dair-ai/emotion** (Twitter, 6 labels, 20k examples). Optional for `stressed`: **Dreaddit** (Reddit, stress or not). Licenses are not confirmed: see "Dataset checks" below. | Backend | Agreed |
 
 ## Label mapping (proposed, for rows 1 and 14)
 
@@ -42,7 +42,7 @@ Dataset checks (not yet done):
 - Dreaddit: no license stated on the paper page. Confirm before using; skip it if unclear.
 - No `depressed` data is used. The Kaggle "Sentiment Analysis for Mental Health" data was rejected: it mixes in diagnostic-style classes, which the project rules forbid in the UI.
 
-Follow-up once row 1 is approved (a contract change, not done yet): remove `depressed` from `EMOTION_LABELS` in `src/schemas.py`, update `src/mock_data.py` (the high-risk and crisis demos currently use `depressed`) and its tests, and tell the frontend developer.
+Follow-up for row 1 (done 2026-11-06): `depressed` was removed from `EMOTION_LABELS` in `src/schemas.py` and from `src/mock_data.py` and its tests. The frontend's `EMOTION_STYLE` in `ui/components.py` still lists it; it is harmless and can be removed by the frontend developer.
 
 ## Assumptions made by AI assistants
 (AI: append one line each time you had to assume something: date · side · assumption.)
@@ -64,3 +64,5 @@ Follow-up once row 1 is approved (a contract change, not done yet): remove `depr
 - 2026-11-02 · backend · Deleting temporary audio after analysis (decision 8) is BE-016 in Sprint 2; the mock services do not delete files yet.
 - 2026-11-02 · backend · Row 14 is marked "Agreed (backend)" because the backend developer owns it and chose GoEmotions as the main dataset; row 1 stays "Proposed" until the frontend developer approves dropping `depressed` from the classifier labels.
 - 2026-11-02 · backend · "Frontend approved contract" in the Sprint 0 status was ticked on the backend developer's statement that both developers reviewed all files.
+- 2026-11-06 · backend · Both developers confirmed all Sprint 0 decisions, so rows 1-4 and 6-12 were set to Agreed (row 5 was decided in the guide). Row 13 (sprint length and review day) stays Open: no value was given.
+- 2026-11-06 · backend · With `depressed` dropped, the mock layer keeps a high-risk example without a crisis flag: very heavy wording (`hopeless`, `worthless`, `empty`, `numb`, `no point`, `can't go on`) gives a `sad` result with confidence 0.90 or more, and any sad, stressed or angry result at 0.90 or more is shown as high risk. See `DEMO_MESSAGES["high_risk"]`. The replacement label weights for mock history changed from six to five labels, so mock history values differ from before.

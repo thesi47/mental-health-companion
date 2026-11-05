@@ -34,14 +34,14 @@ DEMO_MESSAGES: dict[str, str] = {
     "sad": "I feel sad and lonely tonight.",
     "stressed": "I'm so stressed about my exam deadline.",
     "angry": "I'm furious about what happened today.",
-    "depressed": "Everything feels hopeless and empty lately.",
     "neutral": "I went to class and then came home.",
+    # Very heavy wording but no crisis phrase: gives a high-risk result without a crisis flag.
+    "high_risk": "I feel hopeless, worthless and empty. There is no point.",
     "crisis": "I feel hopeless and I want to end it all.",
 }
 
 # Keyword -> emotion. Order is priority. Entries with a space are matched as phrases.
 _KEYWORDS: dict[str, tuple[str, ...]] = {
-    "depressed": ("hopeless", "worthless", "empty", "numb", "no point", "can't go on"),
     "angry": ("angry", "furious", "mad", "hate", "annoyed", "irritated"),
     "stressed": (
         "stressed", "stress", "stressful", "exam", "exams", "deadline", "deadlines",
@@ -51,12 +51,17 @@ _KEYWORDS: dict[str, tuple[str, ...]] = {
     "happy": ("happy", "glad", "great", "excited", "joy", "good", "wonderful", "proud", "thankful"),
 }
 
+# Very heavy wording. The text classifier has no "depressed" label (decision 1), so this
+# is shown as a very confident "sad", which the mock risk score turns into a high risk.
+_HEAVY_WORDS = ("hopeless", "worthless", "empty", "numb", "no point", "can't go on")
+_NEGATIVE = ("sad", "stressed", "angry")
+_VERY_CONFIDENT = 0.90
+
 _SECONDARY = {
     "happy": "neutral",
     "sad": "stressed",
     "stressed": "sad",
     "angry": "stressed",
-    "depressed": "sad",
     "neutral": "happy",
 }
 
@@ -66,7 +71,6 @@ _BASE_RISK = {
     "sad": 0.45,
     "angry": 0.50,
     "stressed": 0.52,
-    "depressed": 0.78,
 }
 
 _CRISIS_PHRASES = (
@@ -129,18 +133,6 @@ _REPLIES: dict[str, dict] = {
         ],
         "follow_up": "What happened that made you feel this way?",
     },
-    "depressed": {
-        "message": (
-            "I'm really glad you shared this with me. It sounds like you're carrying something "
-            "very heavy, and you don't have to carry it alone."
-        ),
-        "suggestions": [
-            "Try to reach out to someone you trust today, even with a short message.",
-            "Small steps count: a glass of water, a little daylight, a bit of rest.",
-            "Consider talking with a counselor or a health professional who can support you.",
-        ],
-        "follow_up": "Is there someone close to you that you could talk to today?",
-    },
     "neutral": {
         "message": "Thanks for checking in. I'm here whenever you want to talk.",
         "suggestions": [
@@ -158,7 +150,7 @@ def _crc(text: str) -> int:
 
 
 def _scores(primary: str, confidence: float) -> dict:
-    """All six labels, summing to about 1, with a believable runner-up."""
+    """Every label, summing to about 1, with a believable runner-up."""
     secondary = _SECONDARY[primary]
     rest = 1.0 - confidence
     others = [label for label in EMOTION_LABELS if label not in (primary, secondary)]
@@ -183,6 +175,8 @@ def _level(score: float) -> str:
 
 def _risk_score(label: str, confidence: float) -> float:
     score = _BASE_RISK.get(label, 0.2) + (confidence - 0.5) * 0.2
+    if label in _NEGATIVE and confidence >= _VERY_CONFIDENT:
+        score = max(score, settings.RISK_HIGH_THRESHOLD + 0.05)  # a very strong negative signal
     return round(min(max(score, 0.0), 1.0), 3)
 
 
@@ -191,6 +185,8 @@ def emotion_for(text: str) -> EmotionResult:
     lowered = text.lower().replace("’", "'")
     words = set(re.findall(r"[a-z']+", lowered))
     jitter = (_crc(lowered) % 10) / 100
+    if any((w in lowered if " " in w else w in words) for w in _HEAVY_WORDS):
+        return _result("sad", _VERY_CONFIDENT + jitter / 2, "text")
     for label, keys in _KEYWORDS.items():
         hits = sum(1 for key in keys if (key in lowered if " " in key else key in words))
         if hits:
@@ -258,7 +254,7 @@ def reply_for(emotion: EmotionResult, risk: RiskResult) -> BotReply:
     """Fake supportive, non-diagnostic reply with coping tips and a follow-up question."""
     data = _REPLIES.get(emotion.emotion, _REPLIES["neutral"])
     suggestions = list(data["suggestions"])
-    if risk.level == "high" and emotion.emotion != "depressed":
+    if risk.level == "high":
         suggestions.append(_HIGH_RISK_TIP)
     return BotReply(data["message"], suggestions, data["follow_up"])
 
@@ -271,7 +267,7 @@ def history_for(user_id: str, days: int = SEED_DAYS, now: datetime | None = None
     for offset in range(days - 1, -1, -1):
         day = now - timedelta(days=offset)
         for _ in range(rng.choice((1, 1, 2))):
-            label = rng.choices(EMOTION_LABELS, weights=(3, 3, 3, 1, 1, 3))[0]
+            label = rng.choices(EMOTION_LABELS, weights=(3, 3, 3, 1, 3))[0]
             confidence = round(rng.uniform(0.55, 0.92), 3)
             noise = rng.uniform(-0.05, 0.05)
             score = round(min(max(_BASE_RISK[label] + (confidence - 0.5) * 0.2 + noise, 0.0), 1.0), 3)
