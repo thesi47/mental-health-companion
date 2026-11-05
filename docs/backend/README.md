@@ -71,7 +71,7 @@ Full tables and open Sprint 0 decisions: [docs/shared/contract.md](../shared/con
 
 Nothing has been built yet (all items are Backlog in the guide). Tick a box only when the feature meets the **Definition of Done** below, and update the sprint file and the guide's tracker at the same time.
 
-### Sprint 0 — Foundation → `v0.0` · [sprint file](sprints/sprint-0.md)
+### Sprint 0 — Foundation → `v0.0` · ✔ Done and tagged · [sprint file](sprints/sprint-0.md)
 - [x] BE-001 Repository skeleton (Must, S) — *folder scaffold is provided; push the first commit*
 - [x] BE-002 Settings and mock switches (Must, S)
 - [x] BE-003 Data contract `schemas.py` (Must, S) — shared

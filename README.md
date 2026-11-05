@@ -41,7 +41,7 @@ Seven sprints (0–6); each ends with a working, demo-able increment and a Git t
 
 | Sprint | Theme | Backend | Frontend | Tag | Status |
 |--------|-------|---------|----------|-----|--------|
-| 0 | Foundation and contract | Repo, settings, schemas, mock services, dataset choice | Streamlit skeleton, wireframes, theme, disclaimer | `v0.0` | ☐ Not started |
+| 0 | Foundation and contract | Repo, settings, schemas, mock services, dataset choice | Streamlit skeleton, wireframes, theme, disclaimer | `v0.0` | ☑ Done |
 | 1 | Text emotion | Dataset, baseline, DistilBERT, evaluation, real `analyze_text` | Chat page, emotion card, error states, results page | `v0.1` · **Defense 1** | ☐ Not started |
 | 2 | Speech emotion | Librosa features, TensorFlow model, real `analyze_audio`, audio deletion | Audio upload/record, preview, validation | `v0.2` | ☐ Not started |
 | 3 | Risk and safety | Risk scoring, crisis detector, tests | Risk badge, crisis banner, Resources page, demo mode | `v0.3` · **Defense 2** | ☐ Not started |
