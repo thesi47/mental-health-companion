@@ -25,12 +25,12 @@ import pandas as pd
 import sklearn
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, f1_score
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 
 from config import settings
 from src.schemas import EMOTION_LABELS
+from src.text_emotion.evaluate import evaluate_predictions, export_results
 from src.text_emotion.labels import GOEMOTIONS_TO_PROJECT
 from src.text_emotion.preprocess import tokenize
 
@@ -104,8 +104,7 @@ def train_baseline(
     y_pred = pipeline.predict(test["text"].tolist()).tolist()
     labels = [label for label in EMOTION_LABELS if label in set(train["label"])]
     metrics = {
-        "accuracy": float(accuracy_score(y_true, y_pred)),
-        "macro_f1": float(f1_score(y_true, y_pred, labels=labels, average="macro", zero_division=0)),
+        **evaluate_predictions(y_true, y_pred, labels),
         "n_train": int(len(train)),
         "n_test": int(len(test)),
     }
@@ -136,6 +135,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--source", default="goemotions", help="which dataset in prepared.csv to train on")
     parser.add_argument("--model-dir", default=None, help="where to save (default: models/text_emotion/baseline)")
     parser.add_argument("--min-df", type=int, default=2)
+    parser.add_argument("--results-dir", default=None, help="where to write the metrics (default: docs/results)")
+    parser.add_argument("--no-export", action="store_true", help="do not write files into docs/results")
     args = parser.parse_args(argv)
 
     df = pd.read_csv(args.data, keep_default_na=False)
@@ -148,6 +149,11 @@ def main(argv: list[str] | None = None) -> int:
     out = save_model(result, args.model_dir or default_model_dir(), dataset=args.source)
     print(json.dumps(result.metrics, indent=2))
     print("Saved to", out)
+    if not args.no_export:
+        results_csv, confusion_csv = export_results(
+            MODEL_NAME, args.source, result.y_true, result.y_pred, result.labels, args.results_dir
+        )
+        print("Results:", results_csv, "and", confusion_csv)
     return 0
 
 

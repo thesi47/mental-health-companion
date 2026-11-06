@@ -84,10 +84,24 @@ def test_save_model_writes_loadable_files(tmp_path):
 def test_cli_trains_from_prepared_csv(tmp_path, capsys):
     csv = tmp_path / "prepared.csv"
     make_frame(with_split=True).to_csv(csv, index=False)
-    code = train.main(["--data", str(csv), "--model-dir", str(tmp_path / "m"), "--min-df", "1"])
+    code = train.main(
+        ["--data", str(csv), "--model-dir", str(tmp_path / "m"), "--results-dir", str(tmp_path / "res"), "--min-df", "1"]
+    )
     assert code == 0
     assert (tmp_path / "m" / "model.joblib").is_file()
+    assert (tmp_path / "res" / "text_models.csv").is_file()
+    assert (tmp_path / "res" / "tfidf_logreg_confusion.csv").is_file()
     assert '"accuracy"' in capsys.readouterr().out
+
+
+def test_cli_no_export_writes_no_results(tmp_path):
+    csv = tmp_path / "prepared.csv"
+    make_frame(with_split=True).to_csv(csv, index=False)
+    train.main(
+        ["--data", str(csv), "--model-dir", str(tmp_path / "m"), "--results-dir", str(tmp_path / "res"),
+         "--min-df", "1", "--no-export"]
+    )  # fmt: skip
+    assert not (tmp_path / "res").exists()
 
 
 def test_default_model_dir_follows_settings(monkeypatch, tmp_path):
