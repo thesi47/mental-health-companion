@@ -7,6 +7,7 @@ import joblib
 import pandas as pd
 import pytest
 
+from config import settings
 from src.schemas import EMOTION_LABELS
 from src.text_emotion import train
 
@@ -105,5 +106,5 @@ def test_cli_no_export_writes_no_results(tmp_path):
 
 
 def test_default_model_dir_follows_settings(monkeypatch, tmp_path):
-    monkeypatch.setattr(train.settings, "MODELS_DIR", tmp_path)
+    monkeypatch.setattr(settings, "MODELS_DIR", tmp_path)
     assert train.default_model_dir() == tmp_path / "text_emotion" / "baseline"

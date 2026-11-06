@@ -28,10 +28,10 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 
-from config import settings
 from src.schemas import EMOTION_LABELS
 from src.text_emotion.evaluate import evaluate_predictions, export_results
 from src.text_emotion.labels import GOEMOTIONS_TO_PROJECT
+from src.text_emotion.predict import baseline_model_dir
 from src.text_emotion.preprocess import tokenize
 
 MODEL_NAME = "tfidf_logreg"
@@ -39,8 +39,8 @@ SEED = 42
 
 
 def default_model_dir() -> Path:
-    """Where the baseline is saved and loaded (``models/text_emotion/baseline``)."""
-    return Path(settings.MODELS_DIR) / "text_emotion" / "baseline"
+    """Where the baseline is saved; the same folder ``predict`` loads it from."""
+    return baseline_model_dir()
 
 
 @dataclass
