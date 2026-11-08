@@ -79,12 +79,12 @@ Nothing has been built yet (all items are Backlog in the guide). Tick a box only
 - [x] Emotion label list proposed · [x] Text dataset picked
 
 ### Sprint 1 — Text emotion → `v0.1` · Defense 1 · [sprint file](sprints/sprint-1.md)
-- [ ] BE-005 Text dataset and EDA (Must, M)
-- [ ] BE-006 Text preprocessing (Must, S)
-- [ ] BE-007 Baseline text model, TF-IDF + LR (Must, M)
-- [ ] BE-008 DistilBERT fine-tuning (Must, L)
-- [ ] BE-009 Text model evaluation (Must, M)
-- [ ] BE-010 Real `analyze_text` (Must, S)
+- [x] BE-005 Text dataset and EDA (Must, M)
+- [x] BE-006 Text preprocessing (Must, S)
+- [x] BE-007 Baseline text model, TF-IDF + LR (Must, M)
+- [x] BE-008 DistilBERT fine-tuning (Must, L)
+- [x] BE-009 Text model evaluation (Must, M)
+- [x] BE-010 Real `analyze_text` (Must, S)
 
 ### Sprint 2 — Speech emotion → `v0.2` · [sprint file](sprints/sprint-2.md)
 - [ ] BE-011 Speech dataset download (Must, M)
@@ -118,7 +118,7 @@ Nothing has been built yet (all items are Backlog in the guide). Tick a box only
 - [ ] BE-031 Final results log (Must, S)
 - [ ] Later: BE-032 Bangla text support (Could, L) — only if time remains
 
-**Progress: 4 of 31 planned features done** (BE-001…BE-031; BE-032 is "Later").
+**Progress: 10 of 31 planned features done** (BE-001…BE-031; BE-032 is "Later").
 Priority: Must = project fails without it · Should = important · Could = nice to have. Size: S ≈ half a day, M = 1–2 days, L = 3+ days.
 
 ## Working with an AI assistant

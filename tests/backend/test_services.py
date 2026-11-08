@@ -393,7 +393,7 @@ def test_delete_for_unknown_or_blank_user():
 @pytest.mark.parametrize(
     "switch, call",
     [
-        ("MOCK_TEXT", lambda: services.analyze_text("hello")),
+        # MOCK_TEXT is covered in test_text_predict.py (the real predictor exists since BE-010)
         ("MOCK_RISK", lambda: services.check_crisis("hello")),
         ("MOCK_RISK", lambda: services.calculate_risk("anna", emotion("sad"))),
         ("MOCK_CHATBOT", lambda: services.get_reply("anna", emotion("sad"), RiskResult(0.1, "low", "steady", []))),
