@@ -17,8 +17,8 @@
 # same places in your own copy of the repo, and share the model folder through the link in
 # `models/README.md` (model files are never committed).
 #
-# This notebook was written without a GPU in the authoring environment: it has not been run yet,
-# so check the SMOKE run first.
+# Run once on Colab (T4 GPU) on 2026-11-08: about 5 minutes for 3 epochs; test macro-F1 0.7314
+# (see docs/results/text_models.csv). Do the SMOKE run first after any change.
 
 # %%
 # !pip install -q "transformers>=4.40" "scikit-learn" "pandas"
