@@ -9,7 +9,6 @@ EMOTION_VIEW = {
     "sad": "😢",
     "stressed": "😣",
     "angry": "😠",
-    "depressed": "😔",
     "neutral": "😐",
 }
 DEFAULT_EMOJI = "💬"
