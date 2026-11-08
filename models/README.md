@@ -5,8 +5,8 @@ The backend developer uploads each model and records the download link here.
 
 | Model | Sprint | Path after download | Download link | Metrics (accuracy / F1) |
 |-------|--------|---------------------|---------------|-------------------------|
-| Text baseline (TF-IDF + Logistic Regression) | 1 | `models/text_emotion/baseline/` | _TBD (upload `model.joblib`, 2.2 MB, and add the link)_ | accuracy 0.748 / macro-F1 0.671 (GoEmotions test split) |
-| Text DistilBERT | 1 | `models/text_emotion/distilbert/` | _TBD (upload `distilbert.zip`, about 250 MB, and add the link)_ | accuracy 0.783 / macro-F1 0.731 (GoEmotions test split) |
+| Text baseline (TF-IDF + Logistic Regression) | 1 | `models/text_emotion/baseline/model.joblib` (download the Drive file `tfidf_logreg_model.joblib` and save it under this name) | https://drive.google.com/file/d/11MvDqBCjYIJY7t2ak0vTSUZZOLAcQ8V_/view?usp=sharing | accuracy 0.748 / macro-F1 0.671 (GoEmotions test split) |
+| Text DistilBERT | 1 | `models/text_emotion/distilbert/` | https://drive.google.com/file/d/1b2vRrqfMMU89TsnqhJJXaklMHzhxmg7M/view?usp=sharing (`distilbert.zip`, about 240 MB: unzip it in the project root so the files land in `models/text_emotion/distilbert/`) | accuracy 0.783 / macro-F1 0.731 (GoEmotions test split) |
 | Speech emotion (CNN or LSTM) | 2 | `models/speech_emotion/` | _TBD_ | _TBD_ |
 
 Frontend developer: download the files into the paths above on integration day, then set the matching `MOCK_*` switch to `false` in your local `.env`.

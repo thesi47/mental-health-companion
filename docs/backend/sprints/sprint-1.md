@@ -81,7 +81,7 @@ Test real `analyze_text` with the frontend: short, long, empty, emoji-only, non-
 Pandas (kaggle.com/learn/pandas) · Scikit-Learn (kaggle.com/learn/intro-to-machine-learning) · NLP/Transformers (huggingface.co/learn).
 
 ## Status
-- [x] BE-005 · [x] BE-006 · [x] BE-007 · [ ] BE-008 · [x] BE-009 · [x] BE-010 · [ ] Model link in `models/README.md` · [x] Results in `docs/results/` · [ ] Integration checklist (`analyze_text`) ticked · [ ] Defense 1 · [ ] `v0.1` tagged · [ ] Retrospective written
+- [x] BE-005 · [x] BE-006 · [x] BE-007 · [x] BE-008 · [x] BE-009 · [x] BE-010 · [x] Model link in `models/README.md` · [x] Results in `docs/results/` · [ ] Integration checklist (`analyze_text`) ticked · [ ] Defense 1 · [ ] `v0.1` tagged · [ ] Retrospective written
 
 ## Prompt starters for your AI assistant
 > "Read `docs/backend/sprints/sprint-1.md` and `docs/shared/contract.md`. Write `src/text_emotion/preprocess.py` and a TF-IDF + Logistic Regression training script, then `predict.py` exposing `predict_text_emotion(text) -> EmotionResult` with all_scores for every label. Wire it into `services.analyze_text` behind `MOCK_TEXT`. No Streamlit code."
