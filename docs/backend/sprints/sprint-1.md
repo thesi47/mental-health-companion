@@ -49,11 +49,11 @@ analyze_text(text: str) -> EmotionResult
 | BE-010 | Real `analyze_text` | `predict.py` returns `EmotionResult`; services uses it when `MOCK_TEXT` is off | Must | S |
 
 ## Tasks (from the tracker)
-- [ ] **BT-006** Download text dataset, first EDA notebook — `backend/text-eda`
-- [ ] **BT-007** Baseline TF-IDF + Logistic Regression — `backend/text-baseline`
-- [ ] **BT-008** Fine-tune DistilBERT on Colab — `backend/text-distilbert`
-- [ ] **BT-009** Evaluate models, export results — `backend/text-eval`
-- [ ] **BT-010** Connect real `analyze_text` and tell frontend — `backend/text-service`
+- [x] **BT-006** Download text dataset, first EDA notebook — `backend/text-eda`
+- [x] **BT-007** Baseline TF-IDF + Logistic Regression — `backend/text-baseline`
+- [x] **BT-008** Fine-tune DistilBERT on Colab — `backend/text-distilbert`
+- [x] **BT-009** Evaluate models, export results — `backend/text-eval`
+- [x] **BT-010** Connect real `analyze_text` and tell frontend — `backend/text-service`
 
 ## Hand-off to frontend
 Merge the real function with tests → upload the model to Drive/HuggingFace and write the link in `models/README.md` → message the frontend dev. On integration day they download the files and set `MOCK_TEXT=false`.
@@ -81,7 +81,7 @@ Test real `analyze_text` with the frontend: short, long, empty, emoji-only, non-
 Pandas (kaggle.com/learn/pandas) · Scikit-Learn (kaggle.com/learn/intro-to-machine-learning) · NLP/Transformers (huggingface.co/learn).
 
 ## Status
-- [x] BE-005 · [x] BE-006 · [x] BE-007 · [x] BE-008 · [x] BE-009 · [x] BE-010 · [x] Model link in `models/README.md` · [x] Results in `docs/results/` · [ ] Integration checklist (`analyze_text`) ticked · [ ] Defense 1 · [ ] `v0.1` tagged · [ ] Retrospective written
+- [x] BE-005 · [x] BE-006 · [x] BE-007 · [x] BE-008 · [x] BE-009 · [x] BE-010 · [x] Model link in `models/README.md` · [x] Results in `docs/results/` · [x] Integration checklist (`analyze_text`) ticked · [ ] Defense 1 · [ ] `v0.1` tagged · [ ] Retrospective written
 
 ## Prompt starters for your AI assistant
 > "Read `docs/backend/sprints/sprint-1.md` and `docs/shared/contract.md`. Write `src/text_emotion/preprocess.py` and a TF-IDF + Logistic Regression training script, then `predict.py` exposing `predict_text_emotion(text) -> EmotionResult` with all_scores for every label. Wire it into `services.analyze_text` behind `MOCK_TEXT`. No Streamlit code."

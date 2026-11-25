@@ -51,7 +51,7 @@ Heavy libraries are commented out in the `# backend` block of `requirements.txt`
 
 At each **sprint review** you update the defaults in `config/settings.py` (tiny PR) to show which features are really released.
 
-> **Right now:** only the scaffold exists. `config/settings.py`, `src/schemas.py`, `src/services.py` and `src/mock_data.py` are your first files (Sprint 0). `config/helplines.json` is an empty placeholder until the two of you verify real helplines.
+> **Right now:** Sprint 0 (contract, mock services) and Sprint 1 (real text emotion) are done; Sprint 2 (speech emotion) is in progress. `config/helplines.json` is an empty placeholder until the two of you verify real helplines.
 
 ## Contract cheat sheet
 
@@ -69,7 +69,7 @@ Full tables and open Sprint 0 decisions: [docs/shared/contract.md](../shared/con
 
 ## Status — what is finished and what is left
 
-Nothing has been built yet (all items are Backlog in the guide). Tick a box only when the feature meets the **Definition of Done** below, and update the sprint file and the guide's tracker at the same time.
+Sprints 0 and 1 are built (BE-001…BE-010); the rest is Backlog in the guide. Tick a box only when the feature meets the **Definition of Done** below, and update the sprint file and the guide's tracker at the same time.
 
 ### Sprint 0 — Foundation → `v0.0` · ✔ Done and tagged · [sprint file](sprints/sprint-0.md)
 - [x] BE-001 Repository skeleton (Must, S) — *folder scaffold is provided; push the first commit*
@@ -78,7 +78,7 @@ Nothing has been built yet (all items are Backlog in the guide). Tick a box only
 - [x] BE-004 Services with mock data (Must, M)
 - [x] Emotion label list proposed · [x] Text dataset picked
 
-### Sprint 1 — Text emotion → `v0.1` · Defense 1 · [sprint file](sprints/sprint-1.md)
+### Sprint 1 — Text emotion → `v0.1` · Defense 1 · ✔ Features done · [sprint file](sprints/sprint-1.md)
 - [x] BE-005 Text dataset and EDA (Must, M)
 - [x] BE-006 Text preprocessing (Must, S)
 - [x] BE-007 Baseline text model, TF-IDF + LR (Must, M)
