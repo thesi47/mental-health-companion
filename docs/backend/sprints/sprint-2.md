@@ -76,7 +76,9 @@ Test with the frontend: valid wav/mp3, wrong type, empty file, too-long clip, mi
 Librosa tutorial (librosa.org/doc/latest/tutorial.html) · Deep learning with Keras (kaggle.com/learn/intro-to-deep-learning).
 
 ## Status
-- [ ] BE-011 · [ ] BE-012 · [ ] BE-013 · [ ] BE-014 · [ ] BE-015 · [ ] BE-016 · [ ] BE-017 (optional) · [ ] Model link in `models/README.md` · [ ] Results table updated · [ ] Integration checklist (`analyze_audio`, `get_audio_preview_data`) ticked · [ ] `v0.2` tagged · [ ] Retrospective written
+- [ ] BE-011 · [ ] BE-012 · [ ] BE-013 · [ ] BE-014 · [x] BE-015 · [x] BE-016 · [x] BE-017 (optional) · [ ] Model link in `models/README.md` · [ ] Results table updated · [ ] Integration checklist (`analyze_audio`, `get_audio_preview_data`) ticked · [ ] `v0.2` tagged · [ ] Retrospective written
 
 ## Prompt starters for your AI assistant
 > "Read `docs/backend/sprints/sprint-2.md` and `docs/shared/contract.md`. Write `src/speech_emotion/feature_extraction.py` (MFCC, pitch, energy) and `predict.py` returning an `EmotionResult` with source 'speech'. Validate the file, delete it in a `finally` block, and raise `ServiceError` for bad input. Keep librosa/tensorflow imports lazy."
+
+> **Progress note (2026-11-26):** the code and tests for BE-011 to BE-014 are written (`dataset.py`, `feature_extraction.py`, `train.py`, `evaluate.py`, scripts `notebooks/03` to `05`), but the boxes stay open until you run them on the real datasets: download the data into `data/speech/`, run `03_speech_dataset.py`, `04_speech_features.py` and `05_speech_model_colab.py` (Colab), then tick BE-011..BE-014, add the model link to `models/README.md` and commit the three result files in `docs/results/`.
