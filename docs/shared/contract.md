@@ -75,6 +75,17 @@ st.write(turn.reply.message)
 
 Note the **lazy import** of the real model inside the `if` branch: this is what lets the frontend laptop run without TensorFlow/Transformers installed.
 
+## Audio files (since Sprint 2)
+
+How an audio file travels (decisions 4 and 8 in `decisions.md`; the function signatures did not change):
+
+1. The frontend saves the upload or recording to `data/user_audio/<random>.wav` (or `.mp3`; at most 30 seconds, git-ignored) and passes that path.
+2. `get_audio_preview_data(path)` may be called first. It **never deletes** the file.
+3. `analyze_audio(path)` and `process_message(..., audio_path=path)` **always delete the file when they return or fail**: also when the file is rejected (wrong type, empty, too long), when the analysis fails, when the text is used instead of the audio, and **also in mock mode**, so the demo behaves like the real thing.
+4. So the frontend must save a fresh file for every analysis. Calling `analyze_audio` again with the same path raises `ServiceError` ("The audio file could not be found...").
+5. Only visible files directly inside `data/user_audio/` are ever deleted (never other folders, sub-folders or links leading elsewhere). A file that was previewed but never analysed stays until the frontend removes it.
+6. The validation and its messages are the same in mock and real mode.
+
 ## Mock switches
 
 `MOCK_TEXT`, `MOCK_SPEECH`, `MOCK_RISK`, `MOCK_CHATBOT`, `MOCK_DB` live in each person's local `.env` (never committed).
@@ -98,6 +109,8 @@ The backend never crashes the app. On failure (e.g. empty audio file) it raises 
 5. Update this file and the contract tables in `docs/Team_Workflow_Guide.docx`.
 
 ## Decisions to make together in Sprint 0
+
+> The Status column below is the Sprint 0 starting point. `docs/shared/decisions.md` is the current record: all rows there are Agreed except sprint length and review day.
 
 | Decision | Notes | Status |
 |----------|-------|--------|
