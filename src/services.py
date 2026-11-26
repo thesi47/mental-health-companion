@@ -39,6 +39,7 @@ from src.schemas import (
     RiskResult,
     ServiceError,
 )
+from src.utils import audio_utils
 from src.database import interim_history
 
 __all__ = [
@@ -146,6 +147,15 @@ def process_message(user_id: str, text: str | None = None, audio_path: str | Non
     If both ``text`` and ``audio_path`` are given, the text is used (fusion of the
     two is a later, optional feature).
     """
+    try:
+        return _process_message(user_id, text, audio_path)
+    finally:
+        # Privacy (decision 8): the temporary recording never outlives the call, also when
+        # the text was used instead of it or when something failed.
+        audio_utils.delete_temp_audio(audio_path)
+
+
+def _process_message(user_id: str, text: str | None, audio_path: str | None) -> ChatTurn:
     user_id = _clean_user_id(user_id)
     has_text = isinstance(text, str) and text.strip() != ""
     has_audio = audio_path is not None and str(audio_path).strip() != ""
@@ -178,10 +188,15 @@ def analyze_text(text: str) -> EmotionResult:
 
 
 def analyze_audio(audio_path: str) -> EmotionResult:
-    path = _check_audio(audio_path)
-    if settings.MOCK_SPEECH:
-        return mock_data.emotion_for_audio(str(path))
-    return _real("src.speech_emotion.predict", "predict_speech_emotion")(str(path))
+    try:
+        path = _check_audio(audio_path)
+        if settings.MOCK_SPEECH:
+            return mock_data.emotion_for_audio(str(path))
+        return _real("src.speech_emotion.predict", "predict_speech_emotion")(str(path))
+    finally:
+        # Privacy (decision 8): delete the temporary recording right after analysis, even
+        # when validation or the analysis failed. Files outside USER_AUDIO_DIR are never touched.
+        audio_utils.delete_temp_audio(audio_path)
 
 
 def get_audio_preview_data(audio_path: str) -> dict:
