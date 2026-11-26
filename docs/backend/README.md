@@ -86,14 +86,14 @@ Sprints 0 and 1 are built (BE-001…BE-010); the rest is Backlog in the guide. T
 - [x] BE-009 Text model evaluation (Must, M)
 - [x] BE-010 Real `analyze_text` (Must, S)
 
-### Sprint 2 — Speech emotion → `v0.2` · [sprint file](sprints/sprint-2.md)
+### Sprint 2 — Speech emotion → `v0.2` · 🔶 In progress: code for BE-011…BE-014 written, needs the real-data run (see the sprint file) · [sprint file](sprints/sprint-2.md)
 - [ ] BE-011 Speech dataset download (Must, M)
 - [ ] BE-012 Audio feature extraction (Must, M)
 - [ ] BE-013 Speech emotion model (Must, L)
 - [ ] BE-014 Speech model evaluation (Must, M)
-- [ ] BE-015 Real `analyze_audio` (Must, S)
-- [ ] BE-016 Audio auto-delete (Must, S)
-- [ ] BE-017 Waveform preview data (Could, S)
+- [x] BE-015 Real `analyze_audio` (Must, S)
+- [x] BE-016 Audio auto-delete (Must, S)
+- [x] BE-017 Waveform preview data (Could, S)
 
 ### Sprint 3 — Risk and safety → `v0.3` · Defense 2 · [sprint file](sprints/sprint-3.md)
 - [ ] BE-018 Risk scoring v1 (Must, L)
@@ -118,7 +118,7 @@ Sprints 0 and 1 are built (BE-001…BE-010); the rest is Backlog in the guide. T
 - [ ] BE-031 Final results log (Must, S)
 - [ ] Later: BE-032 Bangla text support (Could, L) — only if time remains
 
-**Progress: 10 of 31 planned features done** (BE-001…BE-031; BE-032 is "Later").
+**Progress: 13 of 31 planned features done** (BE-001…BE-031; BE-032 is "Later").
 Priority: Must = project fails without it · Should = important · Could = nice to have. Size: S ≈ half a day, M = 1–2 days, L = 3+ days.
 
 ## Working with an AI assistant
