@@ -39,7 +39,8 @@ mental-health-companion/
 │   ├── services.py              [SHARED]  (S0) the ONLY file the frontend imports
 │   ├── mock_data.py             [BE]  (S0) fake data for mock mode
 │   ├── text_emotion/            [BE]  preprocess.py, train.py, predict.py            (S1)
-│   ├── speech_emotion/          [BE]  feature_extraction.py, train.py, predict.py    (S2)
+│   ├── speech_emotion/          [BE]  dataset.py, feature_extraction.py, train.py,
+│   │                                  evaluate.py, predict.py, preview.py            (S2)
 │   ├── risk_scoring/            [BE]  scorer.py, crisis_detector.py                  (S3)
 │   ├── chatbot/                 [BE]  response_generator.py, suggestions.py          (S4)
 │   ├── database/                [BE]  connection.py, schema.sql, crud.py             (S5)
