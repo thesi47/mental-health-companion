@@ -52,9 +52,11 @@ def export_results(
     labels,
     results_dir: str | Path | None = None,
     today: str | None = None,
+    results_file: str = RESULTS_FILE,
 ) -> tuple[Path, Path]:
     """Write/update the results table row and the confusion matrix of ``model``.
 
+    ``results_file`` names the table (default ``text_models.csv``; speech uses ``speech_models.csv``).
     Returns ``(results_csv_path, confusion_csv_path)``.
     """
     results_dir = Path(results_dir) if results_dir is not None else default_results_dir()
@@ -69,7 +71,7 @@ def export_results(
         "date": today or date.today().isoformat(),
     }
 
-    results_path = results_dir / RESULTS_FILE
+    results_path = results_dir / results_file
     if results_path.exists():
         table = pd.read_csv(results_path, dtype=str, keep_default_na=False)
         same = (table["model"] == model) & (table["dataset"] == dataset)
