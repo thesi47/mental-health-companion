@@ -6,14 +6,61 @@ even when the analysis fails. ``delete_temp_audio`` is the only place that remov
 it refuses to touch anything except a regular file that sits directly inside that folder, so a
 wrong or malicious path can never delete other files. It never raises.
 
-Only the standard library and ``config.settings`` are used. No Streamlit code here.
+``validate_audio_file`` is the one input check for audio (same errors in mock and real mode).
+
+Only the standard library, ``config.settings`` and ``src.schemas`` are used. No Streamlit code here.
 """
 
 from __future__ import annotations
 
+import wave
 from pathlib import Path
 
 from config import settings
+from src.schemas import (
+    ERR_AUDIO_NOT_FOUND,
+    ERR_AUDIO_TOO_LONG,
+    ERR_AUDIO_TYPE,
+    ERR_AUDIO_UNREADABLE,
+    ERR_EMPTY_AUDIO,
+    ServiceError,
+)
+
+
+def format_list() -> str:
+    """Allowed formats as text for error messages, e.g. ``WAV or MP3``."""
+    formats = [f.upper() for f in settings.ALLOWED_AUDIO_FORMATS]
+    return formats[0] if len(formats) == 1 else ", ".join(formats[:-1]) + " or " + formats[-1]
+
+
+def validate_audio_file(audio_path) -> Path:
+    """Check an audio file and return its path, or raise ``ServiceError`` with a friendly message.
+
+    Must exist, be an allowed type, not be empty and (for WAV, whose length is known without
+    decoding) be readable and not longer than ``MAX_AUDIO_SECONDS``. The length of other
+    formats is checked by the real analysis after decoding.
+    """
+    if audio_path is None or not str(audio_path).strip():
+        raise ServiceError(ERR_AUDIO_NOT_FOUND)
+    path = Path(str(audio_path))
+    if not path.is_file():
+        raise ServiceError(ERR_AUDIO_NOT_FOUND)
+    extension = path.suffix.lower().lstrip(".")
+    if extension not in settings.ALLOWED_AUDIO_FORMATS:
+        raise ServiceError(ERR_AUDIO_TYPE.format(formats=format_list()))
+    if path.stat().st_size == 0:
+        raise ServiceError(ERR_EMPTY_AUDIO)
+    if extension == "wav":
+        try:
+            with wave.open(str(path), "rb") as clip:
+                frames, rate = clip.getnframes(), clip.getframerate()
+        except (wave.Error, EOFError, OSError, ValueError) as exc:
+            raise ServiceError(ERR_AUDIO_UNREADABLE) from exc
+        if frames == 0:
+            raise ServiceError(ERR_EMPTY_AUDIO)
+        if rate and frames / rate > settings.MAX_AUDIO_SECONDS:
+            raise ServiceError(ERR_AUDIO_TOO_LONG.format(max_seconds=settings.MAX_AUDIO_SECONDS))
+    return path
 
 
 def temp_audio_dir() -> Path:
