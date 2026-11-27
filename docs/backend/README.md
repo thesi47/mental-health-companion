@@ -37,6 +37,8 @@ streamlit run app.py               # needs the frontend's app.py (FE-001)
 pytest tests/backend               # once tests exist
 ```
 
+Use **Python 3.12** for the backend environment: TensorFlow did not install on Python 3.15 (November 2026). For Sprint 2 also run `pip install librosa soundfile tensorflow matplotlib`.
+
 Heavy libraries are commented out in the `# backend` block of `requirements.txt`; uncomment each group when its sprint starts (Sprint 1: `transformers`, `torch`; Sprint 2: `librosa`, `soundfile`, `tensorflow`; Sprint 5: a MySQL driver). Train on **Google Colab**; save models into `models/` and put the download link in `models/README.md`.
 
 **Testing a real feature locally:** set its switch to `false` in your local `.env`:
@@ -51,7 +53,7 @@ Heavy libraries are commented out in the `# backend` block of `requirements.txt`
 
 At each **sprint review** you update the defaults in `config/settings.py` (tiny PR) to show which features are really released.
 
-> **Right now:** Sprint 0 (contract, mock services) and Sprint 1 (real text emotion) are done; Sprint 2 (speech emotion) is in progress. `config/helplines.json` is an empty placeholder until the two of you verify real helplines.
+> **Right now:** Sprint 0 (contract, mock services) and Sprint 1 (real text emotion) are done; Sprint 2 (speech emotion) is built and trained; integration with the frontend, the `v0.2` tag and the retrospective are open. `config/helplines.json` is an empty placeholder until the two of you verify real helplines.
 
 ## Contract cheat sheet
 
@@ -86,11 +88,11 @@ Sprints 0 and 1 are built (BE-001…BE-010); the rest is Backlog in the guide. T
 - [x] BE-009 Text model evaluation (Must, M)
 - [x] BE-010 Real `analyze_text` (Must, S)
 
-### Sprint 2 — Speech emotion → `v0.2` · 🔶 In progress: code for BE-011…BE-014 written, needs the real-data run (see the sprint file) · [sprint file](sprints/sprint-2.md)
-- [ ] BE-011 Speech dataset download (Must, M)
-- [ ] BE-012 Audio feature extraction (Must, M)
-- [ ] BE-013 Speech emotion model (Must, L)
-- [ ] BE-014 Speech model evaluation (Must, M)
+### Sprint 2 — Speech emotion → `v0.2` · ✔ Features done; integration, tag and retrospective open · [sprint file](sprints/sprint-2.md)
+- [x] BE-011 Speech dataset download (Must, M)
+- [x] BE-012 Audio feature extraction (Must, M)
+- [x] BE-013 Speech emotion model (Must, L)
+- [x] BE-014 Speech model evaluation (Must, M)
 - [x] BE-015 Real `analyze_audio` (Must, S)
 - [x] BE-016 Audio auto-delete (Must, S)
 - [x] BE-017 Waveform preview data (Could, S)
@@ -118,7 +120,7 @@ Sprints 0 and 1 are built (BE-001…BE-010); the rest is Backlog in the guide. T
 - [ ] BE-031 Final results log (Must, S)
 - [ ] Later: BE-032 Bangla text support (Could, L) — only if time remains
 
-**Progress: 13 of 31 planned features done** (BE-001…BE-031; BE-032 is "Later").
+**Progress: 17 of 31 planned features done** (BE-001…BE-031; BE-032 is "Later").
 Priority: Must = project fails without it · Should = important · Could = nice to have. Size: S ≈ half a day, M = 1–2 days, L = 3+ days.
 
 ## Working with an AI assistant
