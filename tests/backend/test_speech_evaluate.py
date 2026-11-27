@@ -76,3 +76,26 @@ def test_evaluate_saved_model_rejects_an_empty_split(tmp_path):
     train.train_model(features, tmp_path / "model", epochs=1)
     with pytest.raises(ValueError):
         evaluate.evaluate_saved_model(tmp_path / "model", features, tmp_path / "results")
+
+
+def test_two_runs_can_sit_side_by_side_in_the_results_table(tmp_path):
+    evaluate.export_speech_results(Y_TRUE, Y_PRED, LABELS, tmp_path, model="speech_cnn", today="2026-11-27")
+    evaluate.export_speech_results(Y_TRUE, Y_TRUE, LABELS, tmp_path, model="speech_cnn_augmented", today="2026-11-27")
+    rows = read_rows(tmp_path / "speech_models.csv")
+    assert [r[0] for r in rows[1:]] == ["speech_cnn", "speech_cnn_augmented"]
+    assert (tmp_path / "speech_cnn_augmented_confusion.csv").is_file()
+    assert (tmp_path / "speech_cnn_per_class.csv").is_file()
+
+
+def test_evaluate_saved_model_uses_the_given_model_name(tmp_path):
+    pytest.importorskip("tensorflow")
+    features = tmp_path / "features"
+    features.mkdir()
+    rng = np.random.default_rng(5)
+    for split, n in (("train", 30), ("validation", 10), ("test", 10)):
+        np.save(features / f"X_{split}.npy", rng.normal(size=(n, fe.N_FRAMES, fe.N_FEATURES)).astype("float32"))
+        np.save(features / f"y_{split}.npy", np.arange(n) % len(EMOTION_LABELS))
+    train.train_model(features, tmp_path / "model", epochs=1, batch_size=16)
+    out = evaluate.evaluate_saved_model(tmp_path / "model", features, tmp_path / "results", model_name="speech_cnn_augmented")
+    assert out["confusion"].name == "speech_cnn_augmented_confusion.csv"
+    assert read_rows(out["results"])[1][0] == "speech_cnn_augmented"
