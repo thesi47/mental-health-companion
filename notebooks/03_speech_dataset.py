@@ -13,7 +13,12 @@
 # `docs/results/speech_class_distribution.png` for the defense.
 
 # %%
+import sys
 from pathlib import Path
+
+# Make "import src" work when the script is started as `python notebooks/<name>.py`.
+ROOT = Path(__file__).resolve().parents[1] if "__file__" in globals() else Path.cwd()
+sys.path.insert(0, str(ROOT))
 
 import matplotlib
 
@@ -23,7 +28,6 @@ import matplotlib.pyplot as plt
 from src.schemas import EMOTION_LABELS
 from src.speech_emotion import dataset as ds
 
-ROOT = Path(__file__).resolve().parents[1] if "__file__" in globals() else Path.cwd()
 SPEECH_DIR = ROOT / "data" / "speech"
 OUT_CSV = ROOT / "data" / "speech_emotion" / "manifest.csv"
 OUT_PNG = ROOT / "docs" / "results" / "speech_class_distribution.png"

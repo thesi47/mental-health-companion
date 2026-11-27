@@ -7,7 +7,12 @@
 # On Colab: upload the project, `pip install librosa soundfile`, then run the cells.
 
 # %%
+import sys
 from pathlib import Path
+
+# Make "import src" work when the script is started as `python notebooks/<name>.py`.
+ROOT = Path(__file__).resolve().parents[1] if "__file__" in globals() else Path.cwd()
+sys.path.insert(0, str(ROOT))
 
 import matplotlib
 
@@ -19,7 +24,6 @@ import pandas as pd
 from src.schemas import EMOTION_LABELS
 from src.speech_emotion import feature_extraction as fe
 
-ROOT = Path(__file__).resolve().parents[1] if "__file__" in globals() else Path.cwd()
 MANIFEST = ROOT / "data" / "speech_emotion" / "manifest.csv"
 FEATURES_DIR = ROOT / "data" / "speech_emotion" / "features"
 RESULTS = ROOT / "docs" / "results"

@@ -11,11 +11,15 @@
 # 5. Commit the three result files in `docs/results/` (small CSVs).
 
 # %%
+import sys
 from pathlib import Path
+
+# Make "import src" work when the script is started as `python notebooks/<name>.py`.
+ROOT = Path(__file__).resolve().parents[1] if "__file__" in globals() else Path.cwd()
+sys.path.insert(0, str(ROOT))
 
 from src.speech_emotion import evaluate, train
 
-ROOT = Path.cwd()
 FEATURES = ROOT / "data" / "speech_emotion" / "features"
 MODEL_DIR = ROOT / "models" / "speech_emotion"
 
