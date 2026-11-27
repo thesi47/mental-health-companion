@@ -408,8 +408,20 @@ def test_real_branch_without_an_implementation_raises_a_friendly_error(monkeypat
         call()
 
 
-def test_real_audio_branch_without_an_implementation(monkeypatch, tmp_path):
+def test_real_analyze_audio_without_a_downloaded_model(monkeypatch, tmp_path):
+    """The real code exists since Sprint 2 (BE-015); without the model files it says "not ready"."""
     monkeypatch.setattr(settings, "MOCK_SPEECH", False)
+    monkeypatch.setattr(settings, "MODELS_DIR", tmp_path / "no_models")
+    wav = str(make_wav(tmp_path / "clip.wav"))
+    with pytest.raises(ServiceError, match=re.escape(schemas.ERR_FEATURE_UNAVAILABLE)):
+        services.analyze_audio(wav)
+
+
+def test_real_audio_functions_are_missing_without_their_module(monkeypatch, tmp_path):
+    """If a real module cannot be imported, the friendly error is raised (not an ImportError)."""
+    monkeypatch.setattr(settings, "MOCK_SPEECH", False)
+    monkeypatch.setitem(sys.modules, "src.speech_emotion.predict", None)  # makes the import fail
+    monkeypatch.setitem(sys.modules, "src.speech_emotion.preview", None)
     wav = str(make_wav(tmp_path / "clip.wav"))
     for func in (services.analyze_audio, services.get_audio_preview_data):
         with pytest.raises(ServiceError, match=re.escape(schemas.ERR_FEATURE_UNAVAILABLE)):

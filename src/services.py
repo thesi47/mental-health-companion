@@ -14,18 +14,12 @@ No Streamlit code here.
 from __future__ import annotations
 
 import importlib
-import wave
 from datetime import datetime
 from pathlib import Path
 
 from config import settings
 from src import mock_data
 from src.schemas import (
-    ERR_AUDIO_NOT_FOUND,
-    ERR_AUDIO_TOO_LONG,
-    ERR_AUDIO_TYPE,
-    ERR_AUDIO_UNREADABLE,
-    ERR_EMPTY_AUDIO,
     ERR_EMPTY_TEXT,
     ERR_EMPTY_USER_ID,
     ERR_FEATURE_UNAVAILABLE,
@@ -39,6 +33,7 @@ from src.schemas import (
     RiskResult,
     ServiceError,
 )
+from src.utils import audio_utils
 from src.database import interim_history
 
 __all__ = [
@@ -85,34 +80,9 @@ def _clean_days(days) -> int:
     return days
 
 
-def _format_list() -> str:
-    formats = [f.upper() for f in settings.ALLOWED_AUDIO_FORMATS]
-    return formats[0] if len(formats) == 1 else ", ".join(formats[:-1]) + " or " + formats[-1]
-
-
 def _check_audio(audio_path) -> Path:
     """Validate an audio file (mock and real mode alike) and return its path."""
-    if audio_path is None or not str(audio_path).strip():
-        raise ServiceError(ERR_AUDIO_NOT_FOUND)
-    path = Path(str(audio_path))
-    if not path.is_file():
-        raise ServiceError(ERR_AUDIO_NOT_FOUND)
-    extension = path.suffix.lower().lstrip(".")
-    if extension not in settings.ALLOWED_AUDIO_FORMATS:
-        raise ServiceError(ERR_AUDIO_TYPE.format(formats=_format_list()))
-    if path.stat().st_size == 0:
-        raise ServiceError(ERR_EMPTY_AUDIO)
-    if extension == "wav":  # the length of other formats is checked by the real analysis
-        try:
-            with wave.open(str(path), "rb") as clip:
-                frames, rate = clip.getnframes(), clip.getframerate()
-        except (wave.Error, EOFError, OSError, ValueError) as exc:
-            raise ServiceError(ERR_AUDIO_UNREADABLE) from exc
-        if frames == 0:
-            raise ServiceError(ERR_EMPTY_AUDIO)
-        if rate and frames / rate > settings.MAX_AUDIO_SECONDS:
-            raise ServiceError(ERR_AUDIO_TOO_LONG.format(max_seconds=settings.MAX_AUDIO_SECONDS))
-    return path
+    return audio_utils.validate_audio_file(audio_path)
 
 
 def _escalate(risk: RiskResult) -> RiskResult:
@@ -146,6 +116,15 @@ def process_message(user_id: str, text: str | None = None, audio_path: str | Non
     If both ``text`` and ``audio_path`` are given, the text is used (fusion of the
     two is a later, optional feature).
     """
+    try:
+        return _process_message(user_id, text, audio_path)
+    finally:
+        # Privacy (decision 8): the temporary recording never outlives the call, also when
+        # the text was used instead of it or when something failed.
+        audio_utils.delete_temp_audio(audio_path)
+
+
+def _process_message(user_id: str, text: str | None, audio_path: str | None) -> ChatTurn:
     user_id = _clean_user_id(user_id)
     has_text = isinstance(text, str) and text.strip() != ""
     has_audio = audio_path is not None and str(audio_path).strip() != ""
@@ -178,10 +157,15 @@ def analyze_text(text: str) -> EmotionResult:
 
 
 def analyze_audio(audio_path: str) -> EmotionResult:
-    path = _check_audio(audio_path)
-    if settings.MOCK_SPEECH:
-        return mock_data.emotion_for_audio(str(path))
-    return _real("src.speech_emotion.predict", "predict_speech_emotion")(str(path))
+    try:
+        path = _check_audio(audio_path)
+        if settings.MOCK_SPEECH:
+            return mock_data.emotion_for_audio(str(path))
+        return _real("src.speech_emotion.predict", "predict_speech_emotion")(str(path))
+    finally:
+        # Privacy (decision 8): delete the temporary recording right after analysis, even
+        # when validation or the analysis failed. Files outside USER_AUDIO_DIR are never touched.
+        audio_utils.delete_temp_audio(audio_path)
 
 
 def get_audio_preview_data(audio_path: str) -> dict:

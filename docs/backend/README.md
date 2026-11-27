@@ -37,6 +37,8 @@ streamlit run app.py               # needs the frontend's app.py (FE-001)
 pytest tests/backend               # once tests exist
 ```
 
+Use **Python 3.12** for the backend environment: TensorFlow did not install on Python 3.15 (November 2026). For Sprint 2 also run `pip install librosa soundfile tensorflow matplotlib`.
+
 Heavy libraries are commented out in the `# backend` block of `requirements.txt`; uncomment each group when its sprint starts (Sprint 1: `transformers`, `torch`; Sprint 2: `librosa`, `soundfile`, `tensorflow`; Sprint 5: a MySQL driver). Train on **Google Colab**; save models into `models/` and put the download link in `models/README.md`.
 
 **Testing a real feature locally:** set its switch to `false` in your local `.env`:
@@ -51,7 +53,7 @@ Heavy libraries are commented out in the `# backend` block of `requirements.txt`
 
 At each **sprint review** you update the defaults in `config/settings.py` (tiny PR) to show which features are really released.
 
-> **Right now:** only the scaffold exists. `config/settings.py`, `src/schemas.py`, `src/services.py` and `src/mock_data.py` are your first files (Sprint 0). `config/helplines.json` is an empty placeholder until the two of you verify real helplines.
+> **Right now:** Sprint 0 (contract, mock services) and Sprint 1 (real text emotion) are done; Sprint 2 (speech emotion) is finished on the backend (trained, tested, retrospective and hand-off note written). Open for Sprint 2 are only the joint release steps: integration day with the frontend developer, the `MOCK_SPEECH` default and the `v0.2` tag. The next backend work is Sprint 3 (risk and safety). `config/helplines.json` is an empty placeholder until the two of you verify real helplines.
 
 ## Contract cheat sheet
 
@@ -69,7 +71,7 @@ Full tables and open Sprint 0 decisions: [docs/shared/contract.md](../shared/con
 
 ## Status — what is finished and what is left
 
-Nothing has been built yet (all items are Backlog in the guide). Tick a box only when the feature meets the **Definition of Done** below, and update the sprint file and the guide's tracker at the same time.
+Sprints 0 and 1 are built (BE-001…BE-010); the rest is Backlog in the guide. Tick a box only when the feature meets the **Definition of Done** below, and update the sprint file and the guide's tracker at the same time.
 
 ### Sprint 0 — Foundation → `v0.0` · ✔ Done and tagged · [sprint file](sprints/sprint-0.md)
 - [x] BE-001 Repository skeleton (Must, S) — *folder scaffold is provided; push the first commit*
@@ -78,7 +80,7 @@ Nothing has been built yet (all items are Backlog in the guide). Tick a box only
 - [x] BE-004 Services with mock data (Must, M)
 - [x] Emotion label list proposed · [x] Text dataset picked
 
-### Sprint 1 — Text emotion → `v0.1` · Defense 1 · [sprint file](sprints/sprint-1.md)
+### Sprint 1 — Text emotion → `v0.1` · Defense 1 · ✔ Features done · [sprint file](sprints/sprint-1.md)
 - [x] BE-005 Text dataset and EDA (Must, M)
 - [x] BE-006 Text preprocessing (Must, S)
 - [x] BE-007 Baseline text model, TF-IDF + LR (Must, M)
@@ -86,14 +88,16 @@ Nothing has been built yet (all items are Backlog in the guide). Tick a box only
 - [x] BE-009 Text model evaluation (Must, M)
 - [x] BE-010 Real `analyze_text` (Must, S)
 
-### Sprint 2 — Speech emotion → `v0.2` · [sprint file](sprints/sprint-2.md)
-- [ ] BE-011 Speech dataset download (Must, M)
-- [ ] BE-012 Audio feature extraction (Must, M)
-- [ ] BE-013 Speech emotion model (Must, L)
-- [ ] BE-014 Speech model evaluation (Must, M)
-- [ ] BE-015 Real `analyze_audio` (Must, S)
-- [ ] BE-016 Audio auto-delete (Must, S)
-- [ ] BE-017 Waveform preview data (Could, S)
+### Sprint 2 — Speech emotion → `v0.2` · ✔ Backend closed; release steps open (integration day, `MOCK_SPEECH` default, tag) · [sprint file](sprints/sprint-2.md) · [retrospective](sprints/sprint-2-retrospective.md) · [hand-off to frontend](handoff-sprint-2-to-frontend.md)
+- [x] BE-011 Speech dataset download (Must, M)
+- [x] BE-012 Audio feature extraction (Must, M)
+- [x] BE-013 Speech emotion model (Must, L)
+- [x] BE-014 Speech model evaluation (Must, M)
+- [x] BE-015 Real `analyze_audio` (Must, S)
+- [x] BE-016 Audio auto-delete (Must, S)
+- [x] BE-017 Waveform preview data (Could, S)
+- [x] Retrospective · [x] Hand-off note for the frontend
+- [ ] Release steps with the frontend developer: integration checklist · `MOCK_SPEECH` default · `v0.2` tag
 
 ### Sprint 3 — Risk and safety → `v0.3` · Defense 2 · [sprint file](sprints/sprint-3.md)
 - [ ] BE-018 Risk scoring v1 (Must, L)
@@ -118,7 +122,7 @@ Nothing has been built yet (all items are Backlog in the guide). Tick a box only
 - [ ] BE-031 Final results log (Must, S)
 - [ ] Later: BE-032 Bangla text support (Could, L) — only if time remains
 
-**Progress: 10 of 31 planned features done** (BE-001…BE-031; BE-032 is "Later").
+**Progress: 17 of 31 planned features done** (BE-001…BE-031; BE-032 is "Later").
 Priority: Must = project fails without it · Should = important · Could = nice to have. Size: S ≈ half a day, M = 1–2 days, L = 3+ days.
 
 ## Working with an AI assistant
