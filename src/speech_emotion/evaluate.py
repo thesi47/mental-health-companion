@@ -72,9 +72,17 @@ def export_speech_results(
 
 
 def evaluate_saved_model(
-    model_dir: str | Path, features_dir: str | Path, results_dir: str | Path | None = None, split: str = "test"
+    model_dir: str | Path,
+    features_dir: str | Path,
+    results_dir: str | Path | None = None,
+    split: str = "test",
+    model_name: str = MODEL_NAME,
 ) -> dict:
-    """Load ``model_dir``/model.keras, predict the ``split`` features and export the results."""
+    """Load ``model_dir``/model.keras, predict the ``split`` features and export the results.
+
+    ``model_name`` is the name in the results table (and in the ``<name>_confusion.csv`` file),
+    so two training runs can sit side by side, for example ``speech_cnn`` and ``speech_cnn_augmented``.
+    """
     train._keras()  # friendly error if TensorFlow is missing
     import tensorflow as tf
 
@@ -88,4 +96,4 @@ def evaluate_saved_model(
     predicted = train.predict_probabilities(model, x).argmax(axis=1)
     y_true = [labels[i] for i in y]
     y_pred = [labels[i] for i in predicted]
-    return export_speech_results(y_true, y_pred, labels, results_dir)
+    return export_speech_results(y_true, y_pred, labels, results_dir, model=model_name)
