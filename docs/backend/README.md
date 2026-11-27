@@ -53,7 +53,7 @@ Heavy libraries are commented out in the `# backend` block of `requirements.txt`
 
 At each **sprint review** you update the defaults in `config/settings.py` (tiny PR) to show which features are really released.
 
-> **Right now:** Sprint 0 (contract, mock services) and Sprint 1 (real text emotion) are done; Sprint 2 (speech emotion) is built and trained; integration with the frontend, the `v0.2` tag and the retrospective are open. `config/helplines.json` is an empty placeholder until the two of you verify real helplines.
+> **Right now:** Sprint 0 (contract, mock services) and Sprint 1 (real text emotion) are done; Sprint 2 (speech emotion) is finished on the backend (trained, tested, retrospective and hand-off note written). Open for Sprint 2 are only the joint release steps: integration day with the frontend developer, the `MOCK_SPEECH` default and the `v0.2` tag. The next backend work is Sprint 3 (risk and safety). `config/helplines.json` is an empty placeholder until the two of you verify real helplines.
 
 ## Contract cheat sheet
 
@@ -88,7 +88,7 @@ Sprints 0 and 1 are built (BE-001…BE-010); the rest is Backlog in the guide. T
 - [x] BE-009 Text model evaluation (Must, M)
 - [x] BE-010 Real `analyze_text` (Must, S)
 
-### Sprint 2 — Speech emotion → `v0.2` · ✔ Features done; integration, tag and retrospective open · [sprint file](sprints/sprint-2.md)
+### Sprint 2 — Speech emotion → `v0.2` · ✔ Backend closed; release steps open (integration day, `MOCK_SPEECH` default, tag) · [sprint file](sprints/sprint-2.md) · [retrospective](sprints/sprint-2-retrospective.md) · [hand-off to frontend](handoff-sprint-2-to-frontend.md)
 - [x] BE-011 Speech dataset download (Must, M)
 - [x] BE-012 Audio feature extraction (Must, M)
 - [x] BE-013 Speech emotion model (Must, L)
@@ -96,6 +96,8 @@ Sprints 0 and 1 are built (BE-001…BE-010); the rest is Backlog in the guide. T
 - [x] BE-015 Real `analyze_audio` (Must, S)
 - [x] BE-016 Audio auto-delete (Must, S)
 - [x] BE-017 Waveform preview data (Could, S)
+- [x] Retrospective · [x] Hand-off note for the frontend
+- [ ] Release steps with the frontend developer: integration checklist · `MOCK_SPEECH` default · `v0.2` tag
 
 ### Sprint 3 — Risk and safety → `v0.3` · Defense 2 · [sprint file](sprints/sprint-3.md)
 - [ ] BE-018 Risk scoring v1 (Must, L)

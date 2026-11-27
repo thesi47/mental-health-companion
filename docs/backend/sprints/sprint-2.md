@@ -76,9 +76,15 @@ Test with the frontend: valid wav/mp3, wrong type, empty file, too-long clip, mi
 Librosa tutorial (librosa.org/doc/latest/tutorial.html) · Deep learning with Keras (kaggle.com/learn/intro-to-deep-learning).
 
 ## Status
-- [x] BE-011 · [x] BE-012 · [x] BE-013 · [x] BE-014 · [x] BE-015 · [x] BE-016 · [x] BE-017 (optional) · [x] Model link in `models/README.md` · [x] Results table updated · [ ] Integration checklist (`analyze_audio`, `get_audio_preview_data`) ticked · [ ] `v0.2` tagged · [ ] Retrospective written
+- [x] BE-011 · [x] BE-012 · [x] BE-013 · [x] BE-014 · [x] BE-015 · [x] BE-016 · [x] BE-017 (optional) · [x] Model link in `models/README.md` · [x] Results table updated · [x] Hand-off note for the frontend ([handoff-sprint-2-to-frontend.md](../handoff-sprint-2-to-frontend.md)) · [x] Retrospective written ([sprint-2-retrospective.md](sprint-2-retrospective.md))
+
+**Backend work for Sprint 2 is closed** (2026-11-27). All Must features are done and the model scores 0.538 accuracy / 0.512 macro-F1 (speaker-independent, acted speech).
+
+## Release steps (with the frontend developer)
+These need your partner or a merged pull request, so they do not block starting Sprint 3 (see "Carried over from Sprint 2" in [sprint-3.md](sprint-3.md)):
+- [ ] Integration checklist (`analyze_audio`, `get_audio_preview_data`) ticked together: run `python notebooks/06_audio_integration_check.py`, then test the microphone in the app
+- [ ] `MOCK_SPEECH` default changed in `config/settings.py` (tiny PR, only after the line above)
+- [ ] `v0.2` tagged (after the pull request is merged)
 
 ## Prompt starters for your AI assistant
 > "Read `docs/backend/sprints/sprint-2.md` and `docs/shared/contract.md`. Write `src/speech_emotion/feature_extraction.py` (MFCC, pitch, energy) and `predict.py` returning an `EmotionResult` with source 'speech'. Validate the file, delete it in a `finally` block, and raise `ServiceError` for bad input. Keep librosa/tensorflow imports lazy."
-
-> **Progress note (2026-11-27):** all seven features are built and the model is trained on the real data (RAVDESS + TESS + CREMA-D, speaker-independent split). Result of the shared model (`speech_cnn_augmented`): accuracy 0.538, macro-F1 0.512; round 1 (`speech_cnn`) gave 0.478 and 0.465. Still open: the integration checklist with the frontend developer (valid wav/mp3, wrong type, empty file, too-long clip, microphone recording, temp file gone after each call), the `MOCK_SPEECH` default in `config/settings.py` (change it only after that), the `v0.2` tag (after the pull request is merged), and the retrospective ([draft](sprint-2-retrospective.md): read it, edit it together, then tick the box).

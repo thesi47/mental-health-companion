@@ -10,6 +10,21 @@
 | **Mock switch** | `MOCK_RISK` |
 | **Delivered to frontend** | Real `calculate_risk` and `check_crisis`; verified `config/helplines.json` |
 
+## Carried over from Sprint 2 (prepared 2026-11-27)
+Sprint 2 is finished on the backend ([retrospective](sprint-2-retrospective.md), [hand-off note](../handoff-sprint-2-to-frontend.md)). Three joint steps are still open and do **not** block this sprint; do them when the frontend developer is ready, in this order: integration day for audio (`python notebooks/06_audio_integration_check.py`, then the microphone), the `MOCK_SPEECH` default in a tiny PR, the `v0.2` tag after the merge.
+
+What already exists for this sprint:
+- `services.calculate_risk` and `services.check_crisis` have mock versions; the real ones plug in at the same place, with the same signatures (lazy import, as for text and speech). In mock mode a crisis flag raises the risk to at least the high threshold and adds a reason (decision of 2026-11-02); keep that behaviour in the real version.
+- The interim history store `src/database/interim_history.py` (decisions 11 and 12) already keeps per user the emotion, confidence, risk score and level, source and time (never the text or audio). The real scorer reads its recent records; Sprint 5 swaps it for MySQL without changing `calculate_risk`.
+- Thresholds are placeholders in `config/settings.py` (`RISK_MODERATE_THRESHOLD=0.40`, `RISK_HIGH_THRESHOLD=0.70`); tune them on example sequences and write the values in the decision log.
+- The five labels are `happy, sad, stressed, angry, neutral`. Speech results come with `source="speech"` and are only about 54 % accurate (acted speech), so give them a lower weight than text and use the confidence, not only the label. `stressed` is the weakest speech class (F1 0.44).
+
+To decide with your partner before coding (write the answers in `docs/shared/decisions.md`):
+1. Which country or region the helplines are for, who checks each number, and the exact crisis message wording. `config/helplines.json` stays empty until both of you have verified every entry; never invent a number.
+2. Whether to do BE-021 (text and speech fusion). It is a Could: skip it if time is short and say so in the defense.
+
+For Defense 2, the speech material is ready in `docs/results/` (`speech_models.csv`, confusion matrices, per-class tables, waveform and MFCC plots). Quote the scores as speaker-independent on acted speech.
+
 ## Goal
 A sequence of sad messages raises the risk score; crisis phrases trigger the crisis flag with the helpline message.
 
