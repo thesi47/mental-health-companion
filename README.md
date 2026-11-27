@@ -8,8 +8,8 @@ A Streamlit app that reads a user's **text** and **voice**, detects their emotio
 
 | Role | Name | GitHub | Guide |
 |------|------|--------|-------|
-| Backend developer | Shawon Islam | @_fill in_ | [docs/backend/README.md](docs/backend/README.md) |
-| Frontend developer | Tanvir Hasan Akash | @_fill in_ | [docs/frontend/README.md](docs/frontend/README.md) |
+| Backend developer | Shawon Islam | @thesi47 | [docs/backend/README.md](docs/backend/README.md) |
+| Frontend developer | Tanvir Hasan Akash | @Akash2281 | [docs/frontend/README.md](docs/frontend/README.md) |
 
 ## How the project is split
 
@@ -42,7 +42,7 @@ Seven sprints (0–6); each ends with a working, demo-able increment and a Git t
 | Sprint | Theme | Backend | Frontend | Tag | Status |
 |--------|-------|---------|----------|-----|--------|
 | 0 | Foundation and contract | Repo, settings, schemas, mock services, dataset choice | Streamlit skeleton, wireframes, theme, disclaimer | `v0.0` | ☑ Done |
-| 1 | Text emotion | Dataset, baseline, DistilBERT, evaluation, real `analyze_text` | Chat page, emotion card, error states, results page | `v0.1` · **Defense 1** | ☐ Not started |
+| 1 | Text emotion | Dataset, baseline, DistilBERT, evaluation, real `analyze_text` | Chat page, emotion card, error states, results page | `v0.1` · **Defense 1** | ☑ Done |
 | 2 | Speech emotion | Librosa features, TensorFlow model, real `analyze_audio`, audio deletion | Audio upload/record, preview, validation | `v0.2` | ☐ Not started |
 | 3 | Risk and safety | Risk scoring, crisis detector, tests | Risk badge, crisis banner, Resources page, demo mode | `v0.3` · **Defense 2** | ☐ Not started |
 | 4 | Supportive chatbot | Reply generator, coping tips, follow-up logic | Chat history, tip cards, quick replies | `v0.4` | ☐ Not started |
