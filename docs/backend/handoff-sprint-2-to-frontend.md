@@ -43,7 +43,7 @@ You need this only to test the real thing; the mock needs no installs.
 
 1. Use **Python 3.12** (TensorFlow has no build for 3.15).
 2. `pip install librosa soundfile tensorflow`
-3. Download `model.keras` and `meta.json` from the Drive folder in `models/README.md` into `models/speech_emotion/` (both files, same folder).
+3. Download `model.keras` and `meta.json` from the Drive folder (https://drive.google.com/drive/folders/1Uxzr2JS_VZBt9PkKWooWyCSLJJo2e3zz?usp=sharing; same link as in `models/README.md`) into `models/speech_emotion/` (both files, same folder).
 4. In your local `.env`: `MOCK_SPEECH=false`.
 5. Run the backend's check from the project root. It runs every case below through `src.services`, like your app does:
 

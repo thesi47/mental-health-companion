@@ -21,9 +21,9 @@ What already exists for this sprint:
 
 To decide with your partner before coding (write the answers in `docs/shared/decisions.md`):
 1. Which country or region the helplines are for, who checks each number, and the exact crisis message wording. `config/helplines.json` stays empty until both of you have verified every entry; never invent a number.
-2. Whether to do BE-021 (text and speech fusion). It is a Could: skip it if time is short and say so in the defense.
+2. Whether to do BE-021 (text and speech fusion). It is a Could: skip it if time is short and say so in the report.
 
-For Defense 2, the speech material is ready in `docs/results/` (`speech_models.csv`, confusion matrices, per-class tables, waveform and MFCC plots). Quote the scores as speaker-independent on acted speech.
+The speech material for the report is ready in `docs/results/` (`speech_models.csv`, confusion matrices, per-class tables, waveform and MFCC plots). Quote the scores as speaker-independent on acted speech.
 
 ## Goal
 A sequence of sad messages raises the risk score; crisis phrases trigger the crisis flag with the helpline message.
@@ -72,7 +72,7 @@ A sequence of sad messages raises the score; crisis phrases trigger the flag.
 ## Implementation notes (suggestions, not from the guide)
 - **History source before Sprint 5:** the database does not exist yet, so risk needs an interim store of recent emotions per `user_id` (e.g. an in-memory structure behind a small interface). Design it so Sprint 5 can swap it for the DB without changing `calculate_risk`'s signature. Note the choice in the decision log.
 - Formula v1: assign each emotion a weight (negative emotions high, positive low), weight recent events more (time window + decay), combine with `confidence`, clamp to 0–1, map to levels with thresholds in `settings.py`. Compute `trend` from the comparison of recent vs earlier window. Fill `reasons` with short human-readable strings (the UI shows them in the "Why this score" panel; no diagnostic language).
-- Document the weights and thresholds; they are a design choice and a defense talking point.
+- Document the weights and thresholds; they are a design choice and a talking point for the report.
 - Crisis detector: normalize text (lowercase, punctuation), match a phrase list stored in code/config; return the matched phrases and the message from `config/helplines.json`. Prefer **recall over precision** (a false alarm is better than a miss) but test for obvious false positives. Never log or store matched crisis text beyond what the app design allows.
 - **Do not invent helpline numbers.** Fill `helplines.json` only with numbers verified together; the file is currently a placeholder.
 - Crisis check works independently of the emotion model: it must still trigger when `MOCK_TEXT` is on or the model is wrong.

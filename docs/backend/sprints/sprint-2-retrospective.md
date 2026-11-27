@@ -1,6 +1,6 @@
 # Sprint 2 retrospective · Speech emotion (backend)
 
-Written on 2026-11-27 at the end of the backend work. The release steps with the frontend developer (integration day, `MOCK_SPEECH` default, `v0.2` tag) are still open; they are listed at the end.
+Written on 2026-11-27 at the end of the backend work. The pull request is merged into `main`. The release steps with the frontend developer (integration day, `MOCK_SPEECH` default, `v0.2` tag) are still open; they are listed at the end.
 
 ## What we delivered
 
@@ -46,6 +46,6 @@ Written on 2026-11-27 at the end of the backend work. The release steps with the
 
 - [ ] Integration day with the frontend developer. Run `python notebooks/06_audio_integration_check.py` first (see [the hand-off note](../handoff-sprint-2-to-frontend.md)), then test the microphone in the app.
 - [ ] After that: set the `MOCK_SPEECH` default in `config/settings.py` (tiny PR), merge, tag `v0.2`.
-- [ ] Ask the supervisor about the TESS no-derivatives license term (CC BY-NC-ND 4.0) before the defense.
-- [ ] Put the speech numbers and the acted-speech caveat into the report and the defense slides.
-- [ ] Verify the helplines together before Defense 2 (`config/helplines.json` is still empty; never invent numbers).
+- [ ] Ask the supervisor about the TESS no-derivatives license term (CC BY-NC-ND 4.0).
+- [ ] Put the speech numbers and the acted-speech caveat into the report.
+- [ ] Verify the helplines together during Sprint 3 (`config/helplines.json` is still empty; never invent numbers).
