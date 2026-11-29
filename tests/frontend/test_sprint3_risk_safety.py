@@ -590,3 +590,119 @@ def test_chat_page_shows_a_panel_for_each_risk_result(chat):
     assert len(panels) == 2
     assert "Reason one" in panel_text(panels[0])
     assert "Reason two" in panel_text(panels[1]) and "Reason three" in panel_text(panels[1])
+
+
+# ----------------------------------------------------------------- FE-016: demo mode
+
+from ui.demo import DEMO_SEQUENCES  # noqa: E402
+
+
+def test_demo_sequences_are_dummy_text_without_numbers():
+    assert {"rising", "falling", "crisis"} <= set(DEMO_SEQUENCES)
+    labels = [s.label for s in DEMO_SEQUENCES.values()]
+    assert len(labels) == len(set(labels))
+    for sequence in DEMO_SEQUENCES.values():
+        assert sequence.messages, "a sequence needs at least one message"
+        for message in sequence.messages:
+            assert message.strip()
+            assert phone_like_strings(message) == []
+            assert "@" not in message and "http" not in message  # no addresses or links
+    assert len(DEMO_SEQUENCES["rising"].messages) >= 3 and len(DEMO_SEQUENCES["falling"].messages) >= 3
+
+
+def test_demo_file_has_no_hard_coded_number():
+    assert phone_like_strings((ROOT / "ui" / "demo.py").read_text(encoding="utf-8")) == []
+
+
+def demo_backend(levels):
+    """A fake backend that records the texts it receives and answers with the given levels in order."""
+    calls = []
+
+    def respond(text):
+        calls.append(text)
+        level, trend, score = levels[min(len(calls), len(levels)) - 1]
+        is_crisis = "end it all" in text
+        return make_turn(level, trend, score, crisis=is_crisis, crisis_message=CRISIS_TEXT if is_crisis else "")
+
+    return respond, calls
+
+
+def click(at, key):
+    at.sidebar.button(key=key).click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    return at
+
+
+def test_demo_buttons_live_in_the_sidebar(chat):
+    at = chat([])
+    keys = {b.key for b in at.sidebar.button}
+    assert {"demo_rising", "demo_falling", "demo_crisis", "demo_reset"} <= keys
+
+
+def test_sad_sequence_sends_every_message_and_the_badge_climbs(chat):
+    respond, calls = demo_backend([("low", "steady", 0.15), ("moderate", "rising", 0.5),
+                                   ("moderate", "rising", 0.6), ("high", "rising", 0.85)])
+    at = chat(respond)
+    click(at, "demo_rising")
+    assert calls == list(DEMO_SEQUENCES["rising"].messages)
+    shown = [re.search(r"Risk level: (\w+)", b).group(1) for b in badge_blocks(at)]
+    assert shown == ["Low", "Moderate", "Moderate", "High"]
+    assert find_banner(at)[0] is None  # heavy wording is not a crisis phrase
+
+
+def test_recovery_sequence_shows_the_badge_falling(chat):
+    respond, calls = demo_backend([("moderate", "steady", 0.5), ("low", "falling", 0.2),
+                                   ("low", "falling", 0.12), ("low", "falling", 0.08)])
+    at = chat(respond)
+    click(at, "demo_falling")
+    assert calls == list(DEMO_SEQUENCES["falling"].messages)
+    trends = [re.search(r"Trend: \S+ (\w+)", b).group(1) for b in badge_blocks(at)]
+    assert trends[-1] == "falling"
+
+
+def test_crisis_demo_shows_the_banner(chat):
+    respond, calls = demo_backend([("high", "rising", 0.9)])
+    at = chat(respond)
+    click(at, "demo_crisis")
+    assert find_banner(at)[0] is not None
+    assert len(calls) == 1
+
+
+def test_start_over_clears_chat_banner_and_session_id(chat):
+    respond, _ = demo_backend([("high", "rising", 0.9)])
+    at = chat(respond)
+    click(at, "demo_crisis")
+    old_id = at.session_state["user_id"]
+    assert find_banner(at)[0] is not None
+    click(at, "demo_reset")
+    assert find_banner(at)[0] is None
+    assert badge_blocks(at) == []
+    assert any("Say hello to get started" in i.value for i in at.info)
+    send(at, "hello again")
+    assert at.session_state["user_id"] != old_id
+
+
+def test_demo_stops_at_the_first_error_and_shows_it(chat):
+    from src.schemas import ServiceError
+
+    calls = []
+
+    def flaky(text):
+        calls.append(text)
+        if len(calls) == 2:
+            raise ServiceError("The service is not ready yet. Please try again later.")
+        return make_turn("low", "steady", 0.1)
+
+    at = chat(flaky)
+    click(at, "demo_rising")
+    assert len(calls) == 2, "the sequence must stop after the failing message"
+    assert any("not ready yet" in e.value for e in at.error)
+    assert len(badge_blocks(at)) == 1
+
+
+def test_typed_message_still_works_with_demo_mode_present(chat):
+    respond, calls = demo_backend([("low", "steady", 0.1)])
+    at = chat(respond)
+    send(at, "hello there")
+    assert calls == ["hello there"]
+    assert len(badge_blocks(at)) == 1

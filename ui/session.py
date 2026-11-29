@@ -11,6 +11,16 @@ def get_user_id() -> str:
     return st.session_state["user_id"]
 
 
+def reset_chat() -> None:
+    """Forget this chat and start a fresh anonymous session (used by demo mode).
+
+    A new anonymous id means the backend's risk history starts empty too.
+    Sprint 5 note: when nicknames exist, keep the nickname here and only clear the messages.
+    """
+    for key in ("messages", "user_id", "crisis_alert"):
+        st.session_state.pop(key, None)
+
+
 def get_messages() -> list:
     return st.session_state.setdefault("messages", [])
 
