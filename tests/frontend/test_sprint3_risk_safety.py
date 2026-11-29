@@ -380,3 +380,155 @@ def test_chat_page_survives_an_unexpected_error(chat):
     send(at, "hello")
     assert any("Something unexpected" in e.value for e in at.error)
     assert not any("internal detail" in e.value for e in at.error)
+
+
+# ----------------------------------------------------------------- FE-013: crisis banner
+
+CRISIS_TEXT = "I'm concerned about what you shared. Please reach out for support now."
+
+
+def walk(node, ancestors=()):
+    """Yield (element, types of the blocks it sits in), in page order."""
+    for child in node.children.values():
+        yield child, ancestors
+        if hasattr(child, "children"):
+            yield from walk(child, ancestors + (child.type,))
+
+
+def find_banner(at):
+    for element, ancestors in walk(at.main):
+        if element.type == "markdown" and 'class="crisis-banner"' in element.value:
+            return element, ancestors
+    return None, ()
+
+
+def run_banner(message, helplines_file=None, monkeypatch=None):
+    if helplines_file is not None:
+        monkeypatch.setattr(helplines_module, "HELPLINES_PATH", helplines_file)
+    at = AppTest.from_string(
+        "import streamlit as st\n"
+        "from types import SimpleNamespace\n"
+        "from ui.components import crisis_banner\n"
+        "crisis_banner(SimpleNamespace(is_crisis=True, matched=['secret phrase'], message=st.session_state['msg']))\n",
+        default_timeout=30,
+    )
+    at.session_state["msg"] = message
+    return at.run()
+
+
+def test_banner_shows_the_backend_message_and_has_alert_role(monkeypatch, tmp_path):
+    path = write_helplines(tmp_path, {"crisis_message": "", "helplines": []})
+    at = run_banner("First line\nSecond <i>line</i>", path, monkeypatch)
+    assert not at.exception
+    banner, _ = find_banner(at)
+    assert 'role="alert"' in banner.value
+    assert "First line<br>Second &lt;i&gt;line&lt;/i&gt;" in banner.value  # newline kept, HTML escaped
+    assert EMERGENCY_LINE in banner.value
+
+
+def test_banner_never_shows_the_matched_phrases(monkeypatch, tmp_path):
+    path = write_helplines(tmp_path, {"helplines": []})
+    banner, _ = find_banner(run_banner(CRISIS_TEXT, path, monkeypatch))
+    assert "secret phrase" not in banner.value
+
+
+def test_banner_lists_verified_helplines_from_the_file(monkeypatch, tmp_path):
+    path = write_helplines(tmp_path, {"helplines": [
+        {"name": "Line A", "number": "TEST-0001", "hours": "24/7"},
+        {"name": "Line B", "number": "TEST-0002"},
+    ]})
+    banner, _ = find_banner(run_banner(CRISIS_TEXT, path, monkeypatch))
+    assert "Line A" in banner.value and "TEST-0001" in banner.value and "24/7" in banner.value
+    assert "Line B" in banner.value and "TEST-0002" in banner.value
+
+
+def test_banner_with_placeholder_file_invents_nothing(monkeypatch, tmp_path):
+    path = write_helplines(tmp_path, {"_note": "PLACEHOLDER", "crisis_message": "", "helplines": []})
+    banner, _ = find_banner(run_banner(CRISIS_TEXT, path, monkeypatch))
+    assert "<ul" not in banner.value
+    assert phone_like_strings(banner.value) == []
+
+
+def test_banner_falls_back_when_the_message_is_empty(monkeypatch, tmp_path):
+    from ui.components import FALLBACK_CRISIS_TEXT
+
+    path = write_helplines(tmp_path, {"crisis_message": "", "helplines": []})
+    banner, _ = find_banner(run_banner("   ", path, monkeypatch))
+    assert banner is not None, "an empty message must never hide the banner"
+    assert "local emergency services" in banner.value
+    assert FALLBACK_CRISIS_TEXT.split(",")[0].replace("'", "&#x27;") in banner.value
+
+    path2 = write_helplines(tmp_path, {"crisis_message": "Agreed wording from the file.", "helplines": []})
+    banner2, _ = find_banner(run_banner("", path2, monkeypatch))
+    assert "Agreed wording from the file." in banner2.value
+
+
+def test_banner_links_to_the_resources_page():
+    at = AppTest.from_string(
+        "from types import SimpleNamespace\n"
+        "from ui.components import crisis_banner\n"
+        "crisis_banner(SimpleNamespace(is_crisis=True, matched=[], message='Hello'))\n",
+        default_timeout=30,
+    ).run()
+    # Under AppTest the page link cannot resolve, so the text fallback is shown; both name the page.
+    text = " ".join(m.value for m in at.markdown) + " " + " ".join(str(p.label) for p in at.get("page_link"))
+    assert "Resources" in text
+
+
+def test_crisis_css_is_large_and_has_strong_colors():
+    css = (ROOT / "assets" / "style.css").read_text(encoding="utf-8")
+    block = re.search(r"\.crisis-banner\s*\{([^}]*)\}", css).group(1)
+    assert "border: 3px solid" in block
+    assert re.search(r"font-size:\s*1\.[1-9]\d*rem", block)
+    pairs = css_color_pairs()
+    assert ".crisis-banner" in pairs
+    assert contrast(*pairs[".crisis-banner"]) >= 7  # AAA: this is the most important text in the app
+
+
+# ----------------------------------------------------------------- FE-013: banner on the Chat page
+
+def test_crisis_text_shows_the_banner_above_the_chat(chat):
+    at = chat([make_turn("high", "rising", 0.9, crisis=True, crisis_message=CRISIS_TEXT)])
+    assert find_banner(at)[0] is None, "no banner before any crisis"
+    send(at, "a crisis phrase")
+    banner, ancestors = find_banner(at)
+    assert banner is not None
+    assert CRISIS_TEXT.replace("'", "&#x27;") in banner.value
+    assert "expander" not in ancestors, "the banner must never sit inside an expander"
+    order = [e.type for e, _ in walk(at.main)]
+    banner_position = next(i for i, (e, _) in enumerate(walk(at.main)) if e is banner)
+    first_message = order.index("chat_message")
+    assert banner_position < first_message
+
+
+def test_banner_and_risk_are_independent_signals(chat):
+    # high risk but no crisis flag: badge yes, banner no
+    at = chat([make_turn("high", "rising", 0.85, crisis=False)])
+    send(at, "very heavy wording")
+    assert "Risk level: High" in badge_blocks(at)[0]
+    assert find_banner(at)[0] is None
+
+    # crisis flag but low risk: banner yes, badge still honest
+    at2 = chat([make_turn("low", "steady", 0.1, crisis=True, crisis_message=CRISIS_TEXT)])
+    send(at2, "a crisis phrase")
+    assert find_banner(at2)[0] is not None
+    assert "Risk level: Low" in badge_blocks(at2)[0]
+
+
+def test_banner_stays_while_the_conversation_continues(chat):
+    at = chat([
+        make_turn("high", "rising", 0.9, crisis=True, crisis_message=CRISIS_TEXT),
+        make_turn("low", "falling", 0.1, crisis=False),
+    ])
+    send(at, "a crisis phrase")
+    send(at, "thank you")
+    assert find_banner(at)[0] is not None
+    assert len(badge_blocks(at)) == 2
+
+
+def test_a_turn_without_crisis_field_does_not_crash(chat):
+    turn = make_turn("low", "steady", 0.1)
+    del turn.crisis
+    at = chat([turn])
+    send(at, "hello")
+    assert find_banner(at)[0] is None

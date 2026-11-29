@@ -8,7 +8,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from ui.helplines import EMERGENCY_LINE
+from ui.helplines import EMERGENCY_LINE, load_helplines
 
 ROOT = Path(__file__).resolve().parent.parent
 CSS_PATH = ROOT / "assets" / "style.css"
@@ -36,6 +36,13 @@ RISK_STYLE = {
     "moderate": {"label": "Moderate", "css_class": "risk-moderate", "icon": "🟡"},
     "high": {"label": "High", "css_class": "risk-high", "icon": "🔴"},
 }
+# Shown only when the backend sends an empty crisis message and helplines.json has none either.
+# Calm wording, no phone numbers.
+FALLBACK_CRISIS_TEXT = (
+    "I'm really concerned about what you shared, and I'm glad you told me. "
+    "You deserve support right now. Please contact your local emergency services, "
+    "or reach out to someone you trust who can be with you."
+)
 # Used when the backend sends a level we do not know: still readable, never a crash.
 RISK_UNKNOWN = {"label": "Not available", "css_class": "risk-unknown", "icon": "⚪"}
 # Trend is always written as a word as well as an arrow.
@@ -138,3 +145,40 @@ def risk_badge(risk) -> None:
     summary = RISK_SUMMARY.get(level)
     if summary:
         st.caption(summary)
+
+
+def _resources_link() -> None:
+    """Link to the Resources page; falls back to plain text if the link cannot be made."""
+    try:
+        st.page_link("pages/3_Resources.py", label="Open the Resources page for helplines and calming ideas", icon="💬")
+    except Exception:  # old Streamlit without page_link, or the page is not found
+        st.markdown("Open the **Resources** page from the sidebar for helplines and calming ideas.")
+
+
+def crisis_banner(crisis, helplines=None) -> None:
+    """Prominent banner for a CrisisResult with is_crisis true. Never put it in an expander.
+
+    Main text: crisis.message (agreed wording). If that is empty, the crisis_message from
+    config/helplines.json, then a calm built-in text. Verified helplines from
+    config/helplines.json are listed; nothing is invented. Matched phrases are not shown.
+    `helplines` is only for tests; by default the file is read.
+    """
+    data = load_helplines() if helplines is None else helplines
+    message = str(getattr(crisis, "message", "") or "").strip() or data.crisis_message or FALLBACK_CRISIS_TEXT
+    body = html.escape(message).replace("\n", "<br>")
+    parts = [
+        '<div class="crisis-banner" role="alert">',
+        '<p class="crisis-title">⚠️ Support is available right now</p>',
+        f"<p>{body}</p>",
+    ]
+    if data.entries:
+        items = []
+        for entry in data.entries:
+            line = f'<strong>{html.escape(entry["name"])}</strong>: {html.escape(entry["number"])}'
+            if entry["hours"]:
+                line += f' ({html.escape(entry["hours"])})'
+            items.append(f"<li>{line}</li>")
+        parts.append('<ul class="crisis-lines">' + "".join(items) + "</ul>")
+    parts.append(f"<p><strong>{html.escape(EMERGENCY_LINE)}</strong></p></div>")
+    st.markdown("".join(parts), unsafe_allow_html=True)
+    _resources_link()

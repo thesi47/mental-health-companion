@@ -13,13 +13,22 @@ except ImportError:  # pragma: no cover
 from ui.audio_input import SPEECH_HINT, render_voice_input, send_voice_message
 from ui.cards import emotion_card, error_box
 from ui.charts import waveform_chart
-from ui.components import risk_badge, setup_page
-from ui.session import add_message, get_messages, get_user_id
+from ui.components import crisis_banner, risk_badge, setup_page
+from ui.session import add_message, get_crisis_alert, get_messages, get_user_id, set_crisis_alert
 
 log = logging.getLogger(__name__)
 
 setup_page("Chat")  # page config, theme (needed for the risk badge colors), logo, disclaimer
 st.title("Chat")
+banner_slot = st.container()  # filled after the message is processed, so it is always above the chat
+
+
+def note_crisis(turn) -> None:
+    """Remember a crisis flag from the backend. Risk and crisis are separate signals."""
+    crisis = getattr(turn, "crisis", None)
+    if getattr(crisis, "is_crisis", False):
+        set_crisis_alert(crisis)
+
 
 text = st.chat_input("How are you feeling today?")
 error = None
@@ -39,6 +48,7 @@ if text is not None:
                 emotion=turn.emotion,
                 risk=getattr(turn, "risk", None),
             )
+            note_crisis(turn)
         except ServiceError as e:
             error = str(e)
         except Exception:  # the app must never crash
@@ -60,6 +70,12 @@ with st.expander("🎤 Send a voice message"):
                 emotion=result.turn.emotion,
                 risk=getattr(result.turn, "risk", None),
             )
+            note_crisis(result.turn)
+
+alert = get_crisis_alert()
+if alert is not None:
+    with banner_slot:
+        crisis_banner(alert)
 
 messages = get_messages()
 if not messages:

@@ -15,6 +15,16 @@ def get_messages() -> list:
     return st.session_state.setdefault("messages", [])
 
 
+def get_crisis_alert():
+    """The latest CrisisResult with is_crisis true in this session, or None."""
+    return st.session_state.get("crisis_alert")
+
+
+def set_crisis_alert(crisis) -> None:
+    """Remember a crisis result so the banner stays visible while the chat goes on."""
+    st.session_state["crisis_alert"] = crisis
+
+
 def add_message(role: str, text: str, emotion=None, waveform=None, risk=None) -> None:
     """role is 'user' or 'bot'. emotion is an EmotionResult, risk a RiskResult (bot messages only).
 

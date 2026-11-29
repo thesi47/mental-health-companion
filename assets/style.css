@@ -49,3 +49,19 @@ h1, h2, h3 { letter-spacing: 0; }
 .helpline-card a { color: #0b4a52; text-decoration: underline; }
 .helpline-card .helpline-name { font-weight: 700; font-size: 1.05rem; }
 .helpline-card .helpline-number { font-weight: 700; font-size: 1.5rem; }
+
+/* Crisis banner: big, bordered, own colors. Always shown above the chat, never in an expander. */
+.crisis-banner {
+  background: #fdecea;
+  border: 3px solid #8f1d16;
+  border-left-width: 12px;
+  border-radius: 6px;
+  padding: 1rem 1.2rem;
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+.crisis-banner, .crisis-banner p, .crisis-banner li, .crisis-banner strong { color: #4a0b08; }
+.crisis-banner p { margin: 0 0 0.6rem; }
+.crisis-banner .crisis-title { font-size: 1.3rem; font-weight: 700; }
+.crisis-banner ul { margin: 0 0 0.6rem 1.2rem; padding: 0; }
