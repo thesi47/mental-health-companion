@@ -155,3 +155,228 @@ def test_phone_pattern_catches_numbers_but_not_grounding_steps():
     assert phone_like_strings('x = "+1 (800) 555-0100"')
     assert phone_like_strings("call 0123456789 now")
     assert not phone_like_strings("Grounding: 5-4-3-2-1 and 4 counts, 6 counts")
+
+
+# ----------------------------------------------------------------- helpers for the Chat page
+
+def make_turn(level="low", trend="steady", score=0.2, reasons=(), crisis=False, crisis_message=""):
+    """A fake ChatTurn: the page only reads .emotion, .risk and .crisis."""
+    return SimpleNamespace(
+        emotion=SimpleNamespace(
+            emotion="sad", confidence=0.8, all_scores={"sad": 0.8, "stressed": 0.1}, source="text"
+        ),
+        risk=SimpleNamespace(score=score, level=level, trend=trend, reasons=list(reasons)),
+        crisis=SimpleNamespace(is_crisis=crisis, matched=[], message=crisis_message),
+        reply=SimpleNamespace(message="", suggestions=[], follow_up=""),
+        timestamp=None,
+    )
+
+
+@pytest.fixture
+def chat(monkeypatch):
+    """Run pages/1_Chat.py with a fake backend and without the audio modules.
+
+    Use: at = chat(turns) with a list of turns (one is consumed per message sent),
+    or a function (text) -> turn.
+    """
+    audio = types.ModuleType("ui.audio_input")
+    audio.SPEECH_HINT = ""
+    audio.render_voice_input = lambda: None
+    audio.send_voice_message = lambda *args, **kwargs: None
+    charts = types.ModuleType("ui.charts")
+    charts.waveform_chart = lambda *args, **kwargs: None
+    monkeypatch.setitem(sys.modules, "ui.audio_input", audio)
+    monkeypatch.setitem(sys.modules, "ui.charts", charts)
+
+    def start(turns):
+        queue = list(turns) if not callable(turns) else None
+
+        def fake_process_message(user_id, text=None, audio_path=None):
+            if callable(turns):
+                return turns(text)
+            return queue.pop(0)
+
+        monkeypatch.setattr("src.services.process_message", fake_process_message)
+        return AppTest.from_file(str(PAGES / "1_Chat.py"), default_timeout=30).run()
+
+    return start
+
+
+def send(at, text):
+    at.chat_input[0].set_value(text).run()
+    assert not at.exception, [e.value for e in at.exception]
+    return at
+
+
+def badge_blocks(at):
+    return [t for t in markdown_texts(at) if 'class="risk-badge' in t]
+
+
+# ----------------------------------------------------------------- FE-012: risk badge
+
+def run_badge(risk):
+    """Render risk_badge(risk) alone and return the page."""
+    at = AppTest.from_string(
+        "import streamlit as st\n"
+        "from types import SimpleNamespace\n"
+        "from ui.components import risk_badge\n"
+        "risk_badge(SimpleNamespace(**st.session_state['risk']))\n",
+        default_timeout=30,
+    )
+    at.session_state["risk"] = risk
+    return at.run()
+
+
+@pytest.mark.parametrize(
+    "level, word, css, icon",
+    [("low", "Low", "risk-low", "🟢"), ("moderate", "Moderate", "risk-moderate", "🟡"), ("high", "High", "risk-high", "🔴")],
+)
+def test_badge_shows_word_icon_and_color_class(level, word, css, icon):
+    at = run_badge({"level": level, "trend": "steady", "score": 0.5, "reasons": []})
+    assert not at.exception
+    html = badge_blocks(at)[0]
+    assert f"Risk level: {word}" in html      # the word, so color is never the only signal
+    assert css in html and icon in html
+
+
+@pytest.mark.parametrize("trend, arrow", [("rising", "↗"), ("steady", "→"), ("falling", "↘")])
+def test_badge_shows_trend_as_word_and_arrow(trend, arrow):
+    at = run_badge({"level": "moderate", "trend": trend, "score": 0.5, "reasons": []})
+    html = badge_blocks(at)[0]
+    assert f"Trend: {arrow} {trend}" in html
+
+
+def test_badge_falls_back_for_unknown_values():
+    at = run_badge({"level": "extreme", "trend": "sideways", "score": 0.5, "reasons": []})
+    assert not at.exception
+    html = badge_blocks(at)[0]
+    assert "risk-unknown" in html and "Not available" in html
+    assert "Trend:" not in html
+
+
+def test_badge_works_with_the_real_schema_class():
+    from src.schemas import RiskResult
+
+    risk = RiskResult(0.8, "high", "rising", ["a reason"])
+    at = run_badge({"level": risk.level, "trend": risk.trend, "score": risk.score, "reasons": risk.reasons})
+    assert "Risk level: High" in badge_blocks(at)[0]
+
+
+def test_summary_wording_is_calm_and_not_diagnostic():
+    from ui.components import RISK_SUMMARY
+
+    for text in RISK_SUMMARY.values():
+        assert text.startswith("Your recent messages suggest")
+        lowered = text.lower()
+        assert "depress" not in lowered and "diagnos" not in lowered and "you are" not in lowered
+
+
+# ----------------------------------------------------------------- FE-012: colors are readable
+
+def _luminance(hex_color):
+    hex_color = hex_color.lstrip("#")
+    channels = [int(hex_color[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+
+def contrast(foreground, background):
+    a, b = sorted((_luminance(foreground), _luminance(background)), reverse=True)
+    return (a + 0.05) / (b + 0.05)
+
+
+def css_color_pairs():
+    """{selector: (text color, background color)} where style.css gives both for the same selector.
+
+    Understands #rrggbb and var(--name) values defined in :root; the text color and the
+    background may sit in different rules.
+    """
+    css = (ROOT / "assets" / "style.css").read_text(encoding="utf-8")
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)  # comments
+    css = re.sub(r"@import\s+url\([^)]*\)\s*;", "", css)
+    rules = re.findall(r"([^{}]+)\{([^{}]*)\}", css)
+    variables = {}
+    for selector, body in rules:
+        if selector.strip() == ":root":
+            variables.update(re.findall(r"(--[\w-]+):\s*(#[0-9a-fA-F]{6})", body))
+
+    def color_of(prop, body):
+        match = re.search(r"(?<![\w-])" + prop + r":\s*(#[0-9a-fA-F]{6}|var\((--[\w-]+)\))", body)
+        if not match:
+            return None
+        return match.group(1) if match.group(1).startswith("#") else variables.get(match.group(2))
+
+    fg, bg = {}, {}
+    for selector, body in rules:
+        for name in (n.strip() for n in selector.split(",")):
+            if color_of("color", body):
+                fg[name] = color_of("color", body)
+            if color_of("background", body):
+                bg[name] = color_of("background", body)
+    return {name: (fg[name], bg[name]) for name in fg if name in bg}
+
+
+def test_contrast_helper_matches_known_values():
+    assert contrast("#000000", "#ffffff") == pytest.approx(21.0)
+    assert contrast("#777777", "#ffffff") < 4.5
+
+
+@pytest.mark.parametrize("selector", [".risk-low", ".risk-moderate", ".risk-high", ".risk-unknown", ".risk-trend", ".disclaimer"])
+def test_text_and_fill_have_at_least_AA_contrast(selector):
+    pairs = css_color_pairs()
+    assert selector in pairs, f"{selector} needs both a text color and a background color in style.css"
+    fg, bg = pairs[selector]
+    assert contrast(fg, bg) >= 4.5, f"{selector}: {fg} on {bg} is {contrast(fg, bg):.1f}:1"
+
+
+def test_helpline_card_has_readable_colors():
+    pairs = css_color_pairs()
+    assert ".helpline-card" in pairs
+    assert contrast(*pairs[".helpline-card"]) >= 4.5
+
+
+# ----------------------------------------------------------------- FE-012: Chat page
+
+def test_chat_page_has_disclaimer_and_theme(chat):
+    at = chat([])
+    assert not at.exception
+    blocks = [m.value for m in at.markdown]
+    assert any("Support tool, not a diagnosis" in b for b in blocks)
+    assert any(b.lstrip().startswith("<style>") and ".risk-badge" in b for b in blocks), "style.css must be loaded on the Chat page"
+
+
+def test_badge_changes_across_a_sequence_of_messages(chat):
+    at = chat([
+        make_turn("low", "steady", 0.15),
+        make_turn("moderate", "rising", 0.5),
+        make_turn("high", "rising", 0.8),
+        make_turn("low", "falling", 0.1),
+    ])
+    for text in ["hello", "feeling down", "everything is heavy", "better today"]:
+        send(at, text)
+    shown = [re.search(r"Risk level: (\w+)", b).group(1) for b in badge_blocks(at)]
+    assert shown == ["Low", "Moderate", "High", "Low"]
+    trends = [re.search(r"Trend: \S+ (\w+)", b).group(1) for b in badge_blocks(at)]
+    assert trends == ["steady", "rising", "rising", "falling"]
+
+
+def test_chat_page_shows_a_friendly_error_and_no_badge(chat):
+    from src.schemas import ServiceError
+
+    def fail(text):
+        raise ServiceError("The service is not ready yet. Please try again later.")
+
+    at = chat(fail)
+    send(at, "hello")
+    assert any("not ready yet" in e.value for e in at.error)
+    assert badge_blocks(at) == []
+
+
+def test_chat_page_survives_an_unexpected_error(chat):
+    def boom(text):
+        raise RuntimeError("internal detail that users must not see")
+
+    at = chat(boom)
+    send(at, "hello")
+    assert any("Something unexpected" in e.value for e in at.error)
+    assert not any("internal detail" in e.value for e in at.error)

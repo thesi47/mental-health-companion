@@ -32,9 +32,23 @@ EMOTION_STYLE = {
     "neutral": {"emoji": "😐", "color": "#55636B"},
 }
 RISK_STYLE = {
-    "low": {"label": "Low", "css_class": "risk-low"},
-    "moderate": {"label": "Moderate", "css_class": "risk-moderate"},
-    "high": {"label": "High", "css_class": "risk-high"},
+    "low": {"label": "Low", "css_class": "risk-low", "icon": "🟢"},
+    "moderate": {"label": "Moderate", "css_class": "risk-moderate", "icon": "🟡"},
+    "high": {"label": "High", "css_class": "risk-high", "icon": "🔴"},
+}
+# Used when the backend sends a level we do not know: still readable, never a crash.
+RISK_UNKNOWN = {"label": "Not available", "css_class": "risk-unknown", "icon": "⚪"}
+# Trend is always written as a word as well as an arrow.
+TREND_VIEW = {
+    "rising": ("↗", "rising"),
+    "steady": ("→", "steady"),
+    "falling": ("↘", "falling"),
+}
+# Calm, non-diagnostic wording (sprint-3.md): "suggest", never "you are".
+RISK_SUMMARY = {
+    "low": "Your recent messages suggest lower stress.",
+    "moderate": "Your recent messages suggest some stress.",
+    "high": "Your recent messages suggest higher stress. Support options are on the Resources page.",
 }
 
 
@@ -103,3 +117,24 @@ def helpline_cards(data) -> None:
             parts.append(f'<div><a href="{safe_url}" target="_blank" rel="noopener noreferrer">Website</a></div>')
         parts.append("</div>")
         st.markdown("".join(parts), unsafe_allow_html=True)
+
+
+def risk_badge(risk) -> None:
+    """Risk indicator for a RiskResult: icon + the word + color, plus the trend as a word.
+
+    Color is never the only signal. Unknown levels or trends fall back safely.
+    """
+    level = str(getattr(risk, "level", "") or "").strip().lower()
+    style = RISK_STYLE.get(level, RISK_UNKNOWN)
+    trend = TREND_VIEW.get(str(getattr(risk, "trend", "") or "").strip().lower())
+    parts = [
+        '<div class="risk-line">',
+        f'<span class="risk-badge {style["css_class"]}">{style["icon"]} Risk level: {style["label"]}</span>',
+    ]
+    if trend:
+        parts.append(f'<span class="risk-trend">Trend: {trend[0]} {trend[1]}</span>')
+    parts.append("</div>")
+    st.markdown("".join(parts), unsafe_allow_html=True)
+    summary = RISK_SUMMARY.get(level)
+    if summary:
+        st.caption(summary)

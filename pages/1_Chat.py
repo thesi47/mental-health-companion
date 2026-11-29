@@ -13,12 +13,12 @@ except ImportError:  # pragma: no cover
 from ui.audio_input import SPEECH_HINT, render_voice_input, send_voice_message
 from ui.cards import emotion_card, error_box
 from ui.charts import waveform_chart
-from ui.components import disclaimer
+from ui.components import risk_badge, setup_page
 from ui.session import add_message, get_messages, get_user_id
 
 log = logging.getLogger(__name__)
 
-disclaimer()
+setup_page("Chat")  # page config, theme (needed for the risk badge colors), logo, disclaimer
 st.title("Chat")
 
 text = st.chat_input("How are you feeling today?")
@@ -32,8 +32,13 @@ if text is not None:
         try:
             with st.spinner("Reading your message…"):
                 turn = process_message(get_user_id(), text=text)
-            # Risk, crisis and reply are placeholders until Sprints 3-4: not shown.
-            add_message("bot", "Here's what I picked up from your message.", emotion=turn.emotion)
+            # The reply is a placeholder until Sprint 4.
+            add_message(
+                "bot",
+                "Here's what I picked up from your message.",
+                emotion=turn.emotion,
+                risk=getattr(turn, "risk", None),
+            )
         except ServiceError as e:
             error = str(e)
         except Exception:  # the app must never crash
@@ -49,7 +54,12 @@ with st.expander("🎤 Send a voice message"):
             error = result.error
         else:
             add_message("user", "🎤 Voice message", waveform=result.waveform)
-            add_message("bot", "Here's what I picked up from your voice. " + SPEECH_HINT, emotion=result.turn.emotion)
+            add_message(
+                "bot",
+                "Here's what I picked up from your voice. " + SPEECH_HINT,
+                emotion=result.turn.emotion,
+                risk=getattr(result.turn, "risk", None),
+            )
 
 messages = get_messages()
 if not messages:
@@ -62,6 +72,8 @@ for m in messages:
             waveform_chart(m["waveform"])
         if m.get("emotion") is not None:
             emotion_card(m["emotion"])
+        if m.get("risk") is not None:
+            risk_badge(m["risk"])
 
 if error:
     error_box(error)

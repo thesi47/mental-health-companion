@@ -15,12 +15,14 @@ def get_messages() -> list:
     return st.session_state.setdefault("messages", [])
 
 
-def add_message(role: str, text: str, emotion=None, waveform=None) -> None:
-    """role is 'user' or 'bot'. emotion is an EmotionResult (bot messages only).
+def add_message(role: str, text: str, emotion=None, waveform=None, risk=None) -> None:
+    """role is 'user' or 'bot'. emotion is an EmotionResult, risk a RiskResult (bot messages only).
 
     waveform is an optional DataFrame for a voice message (FE-010).
     """
     message = {"role": role, "text": text, "emotion": emotion}
     if waveform is not None:
         message["waveform"] = waveform
+    if risk is not None:
+        message["risk"] = risk
     get_messages().append(message)

@@ -29,6 +29,10 @@ h1, h2, h3 { letter-spacing: 0; }
 .risk-low      { background: #ddf0e3; color: #17432a; border: 1px solid #17432a; }
 .risk-moderate { background: #fbebc8; color: #5a3b00; border: 1px solid #5a3b00; }
 .risk-high     { background: #f8d9d6; color: #6b1410; border: 1px solid #6b1410; }
+.risk-unknown  { background: #e9ecee; color: #1f2a30; border: 1px solid #1f2a30; }
+.risk-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.7rem; margin: 0.5rem 0 0.2rem; }
+.risk-trend { display: inline-block; padding: 0.2rem 0.7rem; border-radius: 999px; font-weight: 700;
+              background: #eef2f3; color: #14363b; border: 1px solid #14363b; }
 
 :focus-visible { outline: 3px solid var(--mhc-teal); outline-offset: 2px; }
 
