@@ -13,7 +13,7 @@ except ImportError:  # pragma: no cover
 from ui.audio_input import SPEECH_HINT, render_voice_input, send_voice_message
 from ui.cards import emotion_card, error_box
 from ui.charts import waveform_chart
-from ui.components import crisis_banner, risk_badge, setup_page
+from ui.components import crisis_banner, risk_badge, setup_page, why_panel
 from ui.session import add_message, get_crisis_alert, get_messages, get_user_id, set_crisis_alert
 
 log = logging.getLogger(__name__)
@@ -90,6 +90,7 @@ for m in messages:
             emotion_card(m["emotion"])
         if m.get("risk") is not None:
             risk_badge(m["risk"])
+            why_panel(m["risk"])
 
 if error:
     error_box(error)

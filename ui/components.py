@@ -182,3 +182,23 @@ def crisis_banner(crisis, helplines=None) -> None:
     parts.append(f"<p><strong>{html.escape(EMERGENCY_LINE)}</strong></p></div>")
     st.markdown("".join(parts), unsafe_allow_html=True)
     _resources_link()
+
+
+def why_panel(risk) -> None:
+    """Expander "Why this score?" that lists RiskResult.reasons (FE-015)."""
+    reasons = getattr(risk, "reasons", None) or []
+    if isinstance(reasons, str):
+        reasons = [reasons]
+    reasons = [str(r).strip() for r in reasons if str(r).strip()]
+    try:
+        score = max(0.0, min(1.0, float(getattr(risk, "score", None))))
+    except (TypeError, ValueError):
+        score = None
+    with st.expander("Why this score?"):
+        if reasons:
+            st.markdown("\n".join(f"- {r}" for r in reasons))
+        else:
+            st.write("No details are available for this score.")
+        if score is not None:
+            st.caption(f"Score: {score:.2f} on a scale from 0 to 1.")
+        st.caption("This is an automatic estimate from your recent messages, not a diagnosis.")

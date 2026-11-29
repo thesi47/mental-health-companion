@@ -532,3 +532,61 @@ def test_a_turn_without_crisis_field_does_not_crash(chat):
     at = chat([turn])
     send(at, "hello")
     assert find_banner(at)[0] is None
+
+
+# ----------------------------------------------------------------- FE-015: "Why this score" panel
+
+def run_why(risk):
+    at = AppTest.from_string(
+        "import streamlit as st\n"
+        "from types import SimpleNamespace\n"
+        "from ui.components import why_panel\n"
+        "why_panel(SimpleNamespace(**st.session_state['risk']))\n",
+        default_timeout=30,
+    )
+    at.session_state["risk"] = risk
+    return at.run()
+
+
+def panel_text(expander):
+    return "\n".join([m.value for m in expander.markdown] + [c.value for c in expander.caption])
+
+
+def test_why_panel_lists_every_reason():
+    at = run_why({"score": 0.62, "level": "moderate", "trend": "rising",
+                  "reasons": ["The message reads as sad (82% sure).", "Things look heavier than at your last check-in."]})
+    assert not at.exception
+    assert at.expander[0].label == "Why this score?"
+    text = panel_text(at.expander[0])
+    assert "- The message reads as sad (82% sure)." in text
+    assert "- Things look heavier than at your last check-in." in text
+    assert "Score: 0.62" in text
+    assert "not a diagnosis" in text
+
+
+@pytest.mark.parametrize("reasons", [[], None, ["", "  "]])
+def test_why_panel_with_no_reasons_says_so(reasons):
+    at = run_why({"score": 0.1, "level": "low", "trend": "steady", "reasons": reasons})
+    assert not at.exception
+    assert "No details are available" in " ".join(w.value for w in at.expander[0].markdown)
+
+
+def test_why_panel_is_safe_with_odd_values():
+    at = run_why({"score": "n/a", "level": "low", "trend": "steady", "reasons": "A single reason as text"})
+    assert not at.exception
+    text = panel_text(at.expander[0])
+    assert "- A single reason as text" in text
+    assert "Score:" not in text
+
+
+def test_chat_page_shows_a_panel_for_each_risk_result(chat):
+    at = chat([
+        make_turn("low", "steady", 0.12, reasons=["Reason one"]),
+        make_turn("moderate", "rising", 0.55, reasons=["Reason two", "Reason three"]),
+    ])
+    send(at, "hello")
+    send(at, "feeling down")
+    panels = [e for e in at.expander if e.label == "Why this score?"]
+    assert len(panels) == 2
+    assert "Reason one" in panel_text(panels[0])
+    assert "Reason two" in panel_text(panels[1]) and "Reason three" in panel_text(panels[1])
