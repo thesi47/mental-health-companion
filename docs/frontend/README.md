@@ -78,9 +78,9 @@ Nothing has been built yet (all items are Backlog in the guide). Tick a box only
 - [x] FE-008 Model results page (Should, M)
 
 ### Sprint 2 — Speech emotion → `v0.2` · [sprint file](sprints/sprint-2.md)
-- [ ] FE-009 Audio upload and record (Must, M)
-- [ ] FE-010 Audio preview and waveform (Should, M)
-- [ ] FE-011 Audio input validation (Must, S)
+- [x] FE-009 Audio upload and record (Must, M)
+- [x] FE-010 Audio preview and waveform (Should, M)
+- [x] FE-011 Audio input validation (Must, S)
 
 ### Sprint 3 — Risk and safety → `v0.3` · Defense 2 · [sprint file](sprints/sprint-3.md)
 - [ ] FE-012 Risk badge (Must, S)
@@ -106,7 +106,7 @@ Nothing has been built yet (all items are Backlog in the guide). Tick a box only
 - [ ] FE-026 Screenshots and demo video (Must, S)
 - [ ] Later: FE-027 Dark mode (Could, S) — only if time remains
 
-**Progress: 7 of 26 planned features done** (FE-001…FE-026; FE-027 is "Later").
+**Progress: 10 of 26 planned features done** (FE-001…FE-026; FE-027 is "Later").
 Priority: Must = project fails without it · Should = important · Could = nice to have. Size: S ≈ half a day, M = 1–2 days, L = 3+ days.
 
 ## Working with an AI assistant

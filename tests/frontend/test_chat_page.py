@@ -1,3 +1,4 @@
+﻿from pathlib import Path
 import src.services
 from src.schemas import ServiceError
 from streamlit.testing.v1 import AppTest
@@ -6,7 +7,7 @@ PAGE = "pages/1_Chat.py"
 
 
 def _run():
-    return AppTest.from_file(PAGE, default_timeout=30).run()
+    return AppTest.from_file(Path(PAGE).resolve(), default_timeout=30).run()
 
 
 def test_page_loads_with_empty_state():
