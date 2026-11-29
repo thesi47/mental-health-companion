@@ -64,7 +64,7 @@ Set `MOCK_SPEECH=false`, download the speech model per `models/README.md`, and t
 Streamlit docs (file uploader, audio) · Pandas/Altair for the waveform plot.
 
 ## Status
-- [ ] FE-009 · [ ] FE-010 · [ ] FE-011 · [ ] Tested with real `analyze_audio` · [ ] Integration checklist (`analyze_audio`, `get_audio_preview_data`) ticked · [ ] Sprint review done · [ ] Retrospective written
+- [x] FE-009 · [x] FE-010 · [x] FE-011 · [ ] Tested with real `analyze_audio` · [ ] Integration checklist (`analyze_audio`, `get_audio_preview_data`) ticked · [ ] Sprint review done · [ ] Retrospective written
 
 ## Prompt starters for your AI assistant
 > "Read `docs/frontend/sprints/sprint-2.md` and `docs/shared/contract.md`. Add audio upload and microphone input to `pages/1_Chat.py`. Validate type and length with friendly messages, save the upload to a temp file, call `process_message(user_id, audio_path=...)`, and show the emotion card. Do not import librosa."

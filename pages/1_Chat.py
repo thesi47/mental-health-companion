@@ -1,4 +1,4 @@
-"""Chat page (FE-005, FE-006, FE-007). Calls only src.services / src.schemas."""
+"""Chat page (FE-005 to FE-011). Calls only src.services / src.schemas."""
 import logging
 
 import streamlit as st
@@ -10,7 +10,9 @@ try:
 except ImportError:  # pragma: no cover
     from src.services import ServiceError
 
+from ui.audio_input import SPEECH_HINT, render_voice_input, send_voice_message
 from ui.cards import emotion_card, error_box
+from ui.charts import waveform_chart
 from ui.components import disclaimer
 from ui.session import add_message, get_messages, get_user_id
 
@@ -38,6 +40,17 @@ if text is not None:
             log.exception("Unexpected error in chat page")
             error = "Something unexpected went wrong. Please try again in a moment."
 
+# Voice input (FE-009, FE-010, FE-011). One input at a time: text above or a voice clip here.
+with st.expander("🎤 Send a voice message"):
+    voice = render_voice_input()
+    if voice is not None and st.button("Analyse voice message", key="send_voice"):
+        result = send_voice_message(get_user_id(), voice)
+        if result.error:
+            error = result.error
+        else:
+            add_message("user", "🎤 Voice message", waveform=result.waveform)
+            add_message("bot", "Here's what I picked up from your voice. " + SPEECH_HINT, emotion=result.turn.emotion)
+
 messages = get_messages()
 if not messages:
     st.info("Say hello to get started. Tell me how you're feeling in a sentence or two.")
@@ -45,6 +58,8 @@ if not messages:
 for m in messages:
     with st.chat_message("user" if m["role"] == "user" else "assistant"):
         st.write(m["text"])
+        if m.get("waveform") is not None:
+            waveform_chart(m["waveform"])
         if m.get("emotion") is not None:
             emotion_card(m["emotion"])
 
