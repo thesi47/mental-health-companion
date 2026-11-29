@@ -31,3 +31,17 @@ h1, h2, h3 { letter-spacing: 0; }
 .risk-high     { background: #f8d9d6; color: #6b1410; border: 1px solid #6b1410; }
 
 :focus-visible { outline: 3px solid var(--mhc-teal); outline-offset: 2px; }
+
+/* Helpline cards (Resources page and crisis banner). Own colors, readable in light and dark themes. */
+.helpline-card {
+  background: #e4f0f1;
+  border-left: 4px solid var(--mhc-teal);
+  border-radius: 4px;
+  padding: 0.7rem 1rem;
+  margin: 0 0 0.7rem;
+  line-height: 1.5;
+}
+.helpline-card, .helpline-card div { color: #14363b; }
+.helpline-card a { color: #0b4a52; text-decoration: underline; }
+.helpline-card .helpline-name { font-weight: 700; font-size: 1.05rem; }
+.helpline-card .helpline-number { font-weight: 700; font-size: 1.5rem; }

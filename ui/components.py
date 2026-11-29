@@ -3,9 +3,12 @@
 Imports nothing from `src` yet. Later sprints import only from
 `src.services` and `src.schemas`.
 """
+import html
 from pathlib import Path
 
 import streamlit as st
+
+from ui.helplines import EMERGENCY_LINE
 
 ROOT = Path(__file__).resolve().parent.parent
 CSS_PATH = ROOT / "assets" / "style.css"
@@ -64,3 +67,39 @@ def setup_page(title: str) -> None:
     if LOGO_PATH.exists():
         st.sidebar.image(str(LOGO_PATH), width=72)
     disclaimer()
+
+
+def helpline_cards(data) -> None:
+    """Show verified helplines (a HelplineData from ui.helplines) as cards.
+
+    Never invents anything: with no verified entry it says so and points to
+    local emergency services.
+    """
+    if not data.ok:
+        st.error(
+            "The helpline list could not be loaded right now. " + EMERGENCY_LINE,
+            icon="⚠️",
+        )
+        return
+    if not data.entries:
+        st.info(
+            "The list of verified helplines has not been added to this app yet. "
+            + EMERGENCY_LINE
+        )
+        return
+    for entry in data.entries:
+        parts = [
+            f'<div class="helpline-card"><div class="helpline-name">{html.escape(entry["name"])}</div>',
+            f'<div class="helpline-number">{html.escape(entry["number"])}</div>',
+        ]
+        if entry["hours"]:
+            parts.append(f'<div>Hours: {html.escape(entry["hours"])}</div>')
+        if entry["region"]:
+            parts.append(f'<div>Region: {html.escape(entry["region"])}</div>')
+        if entry["description"]:
+            parts.append(f'<div>{html.escape(entry["description"])}</div>')
+        if entry["url"]:
+            safe_url = html.escape(entry["url"], quote=True)
+            parts.append(f'<div><a href="{safe_url}" target="_blank" rel="noopener noreferrer">Website</a></div>')
+        parts.append("</div>")
+        st.markdown("".join(parts), unsafe_allow_html=True)
