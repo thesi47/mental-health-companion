@@ -1,4 +1,4 @@
-"""Chat page (FE-005 to FE-011). Calls only src.services / src.schemas."""
+"""Chat page (FE-005 to FE-016). Calls only src.services / src.schemas."""
 import logging
 
 import streamlit as st
@@ -13,13 +13,52 @@ except ImportError:  # pragma: no cover
 from ui.audio_input import SPEECH_HINT, render_voice_input, send_voice_message
 from ui.cards import emotion_card, error_box
 from ui.charts import waveform_chart
-from ui.components import disclaimer
-from ui.session import add_message, get_messages, get_user_id
+from ui.components import crisis_banner, risk_badge, setup_page, why_panel
+from ui.demo import DEMO_NOTE, DEMO_SEQUENCES
+from ui.session import (
+    add_message,
+    get_crisis_alert,
+    get_messages,
+    get_user_id,
+    reset_chat,
+    set_crisis_alert,
+)
 
 log = logging.getLogger(__name__)
 
-disclaimer()
+setup_page("Chat")  # page config, theme (needed for the risk badge colors), logo, disclaimer
 st.title("Chat")
+banner_slot = st.container()  # filled after the message is processed, so it is always above the chat
+
+
+def note_crisis(turn) -> None:
+    """Remember a crisis flag from the backend. Risk and crisis are separate signals."""
+    crisis = getattr(turn, "crisis", None)
+    if getattr(crisis, "is_crisis", False):
+        set_crisis_alert(crisis)
+
+
+def send_text(text: str):
+    """Send one typed message through the backend. Returns an error message, or None."""
+    add_message("user", text)
+    try:
+        with st.spinner("Reading your message…"):
+            turn = process_message(get_user_id(), text=text)
+        # The reply is a placeholder until Sprint 4.
+        add_message(
+            "bot",
+            "Here's what I picked up from your message.",
+            emotion=turn.emotion,
+            risk=getattr(turn, "risk", None),
+        )
+        note_crisis(turn)
+    except ServiceError as e:
+        return str(e)
+    except Exception:  # the app must never crash
+        log.exception("Unexpected error in chat page")
+        return "Something unexpected went wrong. Please try again in a moment."
+    return None
+
 
 text = st.chat_input("How are you feeling today?")
 error = None
@@ -28,17 +67,21 @@ if text is not None:
     if not text.strip():
         st.warning("Please type a message before sending.")
     else:
-        add_message("user", text)
-        try:
-            with st.spinner("Reading your message…"):
-                turn = process_message(get_user_id(), text=text)
-            # Risk, crisis and reply are placeholders until Sprints 3-4: not shown.
-            add_message("bot", "Here's what I picked up from your message.", emotion=turn.emotion)
-        except ServiceError as e:
-            error = str(e)
-        except Exception:  # the app must never crash
-            log.exception("Unexpected error in chat page")
-            error = "Something unexpected went wrong. Please try again in a moment."
+        error = send_text(text)
+
+# Defense demo mode (FE-016): buttons that send dummy sample messages.
+with st.sidebar.expander("🎬 Demo mode (for presentations)"):
+    st.caption(DEMO_NOTE)
+    for key, sequence in DEMO_SEQUENCES.items():
+        if st.button(sequence.label, key=f"demo_{key}"):
+            for sample in sequence.messages:
+                error = send_text(sample)
+                if error:
+                    break  # stop at the first problem and show it
+        st.caption(sequence.description)
+    if st.button("Start over (new chat)", key="demo_reset"):
+        reset_chat()
+        error = None
 
 # Voice input (FE-009, FE-010, FE-011). One input at a time: text above or a voice clip here.
 with st.expander("🎤 Send a voice message"):
@@ -49,7 +92,18 @@ with st.expander("🎤 Send a voice message"):
             error = result.error
         else:
             add_message("user", "🎤 Voice message", waveform=result.waveform)
-            add_message("bot", "Here's what I picked up from your voice. " + SPEECH_HINT, emotion=result.turn.emotion)
+            add_message(
+                "bot",
+                "Here's what I picked up from your voice. " + SPEECH_HINT,
+                emotion=result.turn.emotion,
+                risk=getattr(result.turn, "risk", None),
+            )
+            note_crisis(result.turn)
+
+alert = get_crisis_alert()
+if alert is not None:
+    with banner_slot:
+        crisis_banner(alert)
 
 messages = get_messages()
 if not messages:
@@ -62,6 +116,9 @@ for m in messages:
             waveform_chart(m["waveform"])
         if m.get("emotion") is not None:
             emotion_card(m["emotion"])
+        if m.get("risk") is not None:
+            risk_badge(m["risk"])
+            why_panel(m["risk"])
 
 if error:
     error_box(error)
