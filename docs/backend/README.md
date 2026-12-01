@@ -101,7 +101,7 @@ Sprints 0 and 1 are built (BE-001…BE-010); the rest is Backlog in the guide. T
 
 ### Sprint 3 — Risk and safety → `v0.3` · Defense 2 · [sprint file](sprints/sprint-3.md)
 - [x] BE-018 Risk scoring v1 (Must, L)
-- [ ] BE-019 Crisis detector (Must, M)
+- [x] BE-019 Crisis detector (Must, M)
 - [ ] BE-020 Risk and crisis unit tests (Should, M)
 - [ ] BE-021 Text and speech fusion (Could, M)
 
@@ -122,7 +122,7 @@ Sprints 0 and 1 are built (BE-001…BE-010); the rest is Backlog in the guide. T
 - [ ] BE-031 Final results log (Must, S)
 - [ ] Later: BE-032 Bangla text support (Could, L) — only if time remains
 
-**Progress: 18 of 31 planned features done** (BE-001…BE-031; BE-032 is "Later").
+**Progress: 19 of 31 planned features done** (BE-001…BE-031; BE-032 is "Later").
 Priority: Must = project fails without it · Should = important · Could = nice to have. Size: S ≈ half a day, M = 1–2 days, L = 3+ days.
 
 ## Working with an AI assistant
