@@ -89,6 +89,7 @@ Run the demo sequences with the frontend (rising, falling, crisis). Update the `
 Testing with pytest (docs.pytest.org).
 
 ## Status
+- [x] BE-018 · [x] BE-019 · [ ] BE-020 · [ ] BE-021 (optional) · [ ] `helplines.json` verified · [x] Weights/thresholds documented · [ ] Integration checklist (`calculate_risk`, `check_crisis`) ticked · [ ] Defense 2 · [ ] `v0.3` tagged · [ ] Retrospective written
 - [x] BE-018 · [ ] BE-019 · [ ] BE-020 · [ ] BE-021 (optional) · [ ] `helplines.json` verified · [x] Weights/thresholds documented · [ ] Integration checklist (`calculate_risk`, `check_crisis`) ticked · [ ] Defense 2 · [ ] `v0.3` tagged · [ ] Retrospective written
 
 ## Prompt starters for your AI assistant
