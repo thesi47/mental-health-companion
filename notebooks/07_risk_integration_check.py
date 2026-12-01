@@ -9,7 +9,9 @@
 #
 # It uses dummy sentences and a throw-away user nickname; nothing is kept (the interim history
 # lives in memory only). To check the real scorer and detector, set `MOCK_RISK=false` in your
-# local `.env`; the emotion part stays on its mock switch, so the script needs no model files.
+# local `.env`. The emotion, speech, chatbot and database switches are forced to mock for the
+# run (and restored after), so the script needs no model files and no MySQL even when your
+# `.env` has `MOCK_TEXT=false`.
 # The final case needs `MOCK_RISK=false`; in mock mode it is reported as SKIP.
 
 # %%
@@ -76,8 +78,19 @@ def main() -> int:
     from config import settings
     from src import services
 
-    print(f"MOCK_RISK={settings.MOCK_RISK}  MOCK_TEXT={settings.MOCK_TEXT}  MOCK_DB={settings.MOCK_DB}")
-    results = run_checks(services, settings)
+    # Only the risk and crisis parts are under test, so the emotion, speech, chatbot and
+    # database parts always run in mock mode here (no model files or MySQL needed), whatever
+    # the local .env says. MOCK_RISK is left as it is. The switches are restored afterwards.
+    forced = ("MOCK_TEXT", "MOCK_SPEECH", "MOCK_CHATBOT", "MOCK_DB")
+    saved = {name: getattr(settings, name) for name in forced}
+    try:
+        for name in forced:
+            setattr(settings, name, True)
+        print(f"MOCK_RISK={settings.MOCK_RISK}  (MOCK_TEXT, MOCK_SPEECH, MOCK_CHATBOT and MOCK_DB are forced to true for this check)")
+        results = run_checks(services, settings)
+    finally:
+        for name, value in saved.items():
+            setattr(settings, name, value)
     for name, status, detail in results:
         print(f"{status:5} {name}  ({detail})")
     failed = [r for r in results if r[1] == "FAIL"]
