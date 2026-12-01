@@ -99,6 +99,15 @@ if not 0.0 <= RISK_MODERATE_THRESHOLD < RISK_HIGH_THRESHOLD <= 1.0:
     )
     RISK_MODERATE_THRESHOLD, RISK_HIGH_THRESHOLD = 0.40, 0.70
 
+# --- Risk scoring v1 (Sprint 3, BE-018) ---------------------------------------------
+# Design choice, documented in docs/shared/decisions.md. Each check-in gets a "heaviness"
+# between 0 and 1 from its emotion and confidence; recent check-ins count more.
+RISK_WINDOW_HOURS: int = _get_int("RISK_WINDOW_HOURS", 72)  # older records are ignored
+RISK_HALF_LIFE_HOURS: float = _get_float("RISK_HALF_LIFE_HOURS", 24.0)  # a record loses half its weight
+RISK_MAX_EVENTS: int = _get_int("RISK_MAX_EVENTS", 20)  # most recent records that are used
+RISK_SPEECH_WEIGHT: float = _get_float("RISK_SPEECH_WEIGHT", 0.5)  # speech is a weaker signal than text
+RISK_EMOTION_WEIGHTS: dict = {"sad": 0.60, "stressed": 0.55, "angry": 0.45, "neutral": 0.15, "happy": 0.05}
+
 # --- Database (Sprint 5). Values come from the local .env only. --------------------
 DB_HOST: str = os.environ.get("DB_HOST", "localhost")
 DB_PORT: int = _get_int("DB_PORT", 3306)
