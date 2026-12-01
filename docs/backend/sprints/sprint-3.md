@@ -90,7 +90,6 @@ Testing with pytest (docs.pytest.org).
 
 ## Status
 - [x] BE-018 · [x] BE-019 · [ ] BE-020 · [ ] BE-021 (optional) · [ ] `helplines.json` verified · [x] Weights/thresholds documented · [ ] Integration checklist (`calculate_risk`, `check_crisis`) ticked · [ ] Defense 2 · [ ] `v0.3` tagged · [ ] Retrospective written
-- [x] BE-018 · [ ] BE-019 · [ ] BE-020 · [ ] BE-021 (optional) · [ ] `helplines.json` verified · [x] Weights/thresholds documented · [ ] Integration checklist (`calculate_risk`, `check_crisis`) ticked · [ ] Defense 2 · [ ] `v0.3` tagged · [ ] Retrospective written
 
 ## Prompt starters for your AI assistant
 > "Read `docs/backend/sprints/sprint-3.md` and `docs/shared/contract.md`. Implement `src/risk_scoring/scorer.py` (weighted recent emotions over a time window, returns RiskResult with level, trend and reasons) and `crisis_detector.py` (phrase match → CrisisResult using `config/helplines.json`). Add pytest tests with example sequences. Don't invent helpline numbers."

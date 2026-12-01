@@ -9,6 +9,7 @@
 | BE-018 | Risk scorer v1 (`src/risk_scoring/scorer.py`): a weighted, time-decayed score over the user's recent check-ins, with level, trend and short reasons. |
 | BE-019 | Crisis detector (`src/risk_scoring/crisis_detector.py`): 35 phrases matched as whole words on normalised text, independent of the emotion model. The message comes from `config/helplines.json`, or from a calm built-in text while that file is empty. |
 | BE-020 | Tests and a script for the integration day: the rising, falling and crisis sequences run through `process_message` (`notebooks/07_risk_integration_check.py`, tested in `tests/backend/test_risk_integration_check.py`). |
+| Helplines | `config/helplines.json` now holds two researched candidates for Bangladesh (Kaan Pete Roi and the 999 emergency service) and the draft crisis message, on branch `shared/helplines-candidates`. Both entries are marked `"verified": false`, so the app does not show them until both developers check each number. |
 | BE-021 | **Not done.** It is a Could; text and speech fusion was left out of this sprint. The transcription idea (see "Decisions that carry forward") would replace it. |
 
 No signature in `schemas.py` or `services.py` changed; the real functions plug in at the places that were prepared in Sprint 0.
@@ -32,6 +33,7 @@ Tests: 362 passed and 15 skipped on the assistant's workspace (Python 3.13, no T
 
 | What went well | What did not go well | One thing to change |
 |----------------|----------------------|---------------------|
+| The contract held again: the real scorer and detector replaced the mocks without changing a signature or a frontend file. | The helplines were left to the end again. The country (Bangladesh) was only assumed, the numbers came from public web pages and could not be checked against the organisations' own sites from the assistant's workspace, and the message wording is still a draft. | Decide the helplines questions on day 1 of the next sprint with Akash and write the answers down (same lesson as Sprint 0: settle open decisions early). |
 | The contract held again: the real scorer and detector replaced the mocks without changing a signature or a frontend file. | `config/helplines.json` is still empty. The country, the numbers, who verifies them and the final message wording were never decided, so the crisis message is a placeholder. | Decide the helplines questions on day 1 of the next sprint with Akash and write the answers down (same lesson as Sprint 0: settle open decisions early). |
 | The crisis check does not depend on any model, so it works with `MOCK_TEXT` on and when the emotion model is wrong. | The phrase list is my own starting point. No mental-health professional has reviewed it, and it has known false alarms (figures of speech) and misses (indirect wording). | Ask the supervisor to review the phrase list and the message wording before the defense, and say in the report that it is a safety net, not a detector of all risk. |
 | Tuning on example sequences gave numbers that can be explained in the report: heaviness per emotion, a 24-hour half-life, a bonus for sustained heaviness, speech at half weight. | One of my own tests asserted too much (that the trend still says "falling" on the last recovery step). The scorer was right, the test was wrong, and it was fixed. | Write tests from the sprint's "Done when", not from the exact numbers a first run printed. |
@@ -47,7 +49,7 @@ Tests: 362 passed and 15 skipped on the assistant's workspace (Python 3.13, no T
 
 ## Still open (joint steps, not backend code)
 
-- [ ] Verify the helplines together and fill `config/helplines.json` (country, numbers, who checked each one, final crisis message wording). Never invent a number.
+- [ ] Verify the helplines together: `config/helplines.json` (branch `shared/helplines-candidates`) holds Kaan Pete Roi (09612119911, 3pm-3am according to one source) and 999, both `"verified": false`. Call or open each organisation's own site, then set `"verified": true` per entry, confirm Bangladesh is the right region, and agree the final crisis message wording. Never add a number that is not checked.
 - [ ] Integration day with the frontend developer: run `python notebooks/07_risk_integration_check.py` (mock, then with `MOCK_RISK=false`), then try the three demo sequences in the app.
 - [ ] After that: set the `MOCK_RISK` default in `config/settings.py` (tiny PR), merge, tag `v0.3`. Not done, and nothing was ticked for it.
 - [ ] Carried over from Sprint 2, still open: integration day for audio, the `MOCK_SPEECH` default and the `v0.2` tag.
