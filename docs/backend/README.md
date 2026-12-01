@@ -102,7 +102,6 @@ Sprints 0 and 1 are built (BE-001…BE-010); the rest is Backlog in the guide. T
 ### Sprint 3 — Risk and safety → `v0.3` · Defense 2 · [sprint file](sprints/sprint-3.md)
 - [x] BE-018 Risk scoring v1 (Must, L)
 - [x] BE-019 Crisis detector (Must, M)
-- [ ] BE-019 Crisis detector (Must, M)
 - [ ] BE-020 Risk and crisis unit tests (Should, M)
 - [ ] BE-021 Text and speech fusion (Could, M)
 
