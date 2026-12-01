@@ -123,7 +123,6 @@ Sprints 0 and 1 are built (BE-001…BE-010); the rest is Backlog in the guide. T
 - [ ] Later: BE-032 Bangla text support (Could, L) — only if time remains
 
 **Progress: 19 of 31 planned features done** (BE-001…BE-031; BE-032 is "Later").
-**Progress: 18 of 31 planned features done** (BE-001…BE-031; BE-032 is "Later").
 Priority: Must = project fails without it · Should = important · Could = nice to have. Size: S ≈ half a day, M = 1–2 days, L = 3+ days.
 
 ## Working with an AI assistant

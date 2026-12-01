@@ -395,7 +395,6 @@ def test_delete_for_unknown_or_blank_user():
     [
         # MOCK_TEXT is covered in test_text_predict.py (the real predictor exists since BE-010)
         # check_crisis is covered in test_crisis_detector.py (the real detector exists since BE-019)
-        ("MOCK_RISK", lambda: services.check_crisis("hello")),
         # calculate_risk is covered in test_risk_scorer.py (the real scorer exists since BE-018)
         ("MOCK_CHATBOT", lambda: services.get_reply("anna", emotion("sad"), RiskResult(0.1, "low", "steady", []))),
         ("MOCK_DB", lambda: services.get_history("anna", 7)),
