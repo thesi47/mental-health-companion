@@ -1,5 +1,5 @@
 {
-  "_note": "Region: Bangladesh. The entries below were taken from public pages on 2026-12-01 and are marked \"verified\": false, so the app does not show them yet. Both developers must check each number (call or open the organisation's own site) and then set \"verified\": true for that entry. Do not add numbers that are not checked. The crisis message below is draft wording, to be agreed by both.",
+  "_note": "Region: Bangladesh. Both entries were taken from public pages on 2026-12-01 and confirmed by both developers on 2026-12-02, so they are marked \"verified\": true and the app shows them. Do not add numbers that are not checked: new entries start with \"verified\": false until both developers have checked them. The crisis message below is still draft wording, to be agreed by both.",
   "crisis_message": "I'm really concerned about what you shared, and I'm glad you told me. You deserve support right now. Please reach out to local emergency services or a verified helpline, or contact someone you trust who can be with you. You can find support options on the Resources page.",
   "helplines": [
     {
@@ -8,7 +8,7 @@
       "hours": "3pm-3am every day",
       "description": "Free emotional support helpline. International form: +880 9612-119911.",
       "region": "Bangladesh",
-      "verified": false,
+      "verified": true,
       "source": "findahelpline.com/countries/bd and lifeline-international.com/member/bangladesh (read 2026-12-01); hours from the Lifeline page only"
     },
     {
@@ -17,7 +17,7 @@
       "hours": "",
       "description": "Police, fire and ambulance, for immediate danger.",
       "region": "Bangladesh",
-      "verified": false,
+      "verified": true,
       "source": "dhakatribune.com article updated 2026-06-15 (services); hours and cost not confirmed"
     }
   ]
