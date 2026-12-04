@@ -142,7 +142,11 @@ def _process_message(user_id: str, text: str | None, audio_path: str | None) -> 
         crisis = CrisisResult(False, [], "")  # no text, nothing to scan for phrases
     if crisis.is_crisis:
         risk = _escalate(risk)
-    reply = get_reply(user_id, emotion, risk)
+    if crisis.is_crisis and not settings.MOCK_CHATBOT:
+        # A crisis flag always gets the calm crisis reply instead of normal chatter (Sprint 4).
+        reply = _real("src.chatbot.response_generator", "get_crisis_reply")()
+    else:
+        reply = get_reply(user_id, emotion, risk)
 
     turn = ChatTurn(emotion, risk, crisis, reply, datetime.now())
     _save_turn(user_id, turn)
