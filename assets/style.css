@@ -65,3 +65,9 @@ h1, h2, h3 { letter-spacing: 0; }
 .crisis-banner p { margin: 0 0 0.6rem; }
 .crisis-banner .crisis-title { font-size: 1.3rem; font-weight: 700; }
 .crisis-banner ul { margin: 0 0 0.6rem 1.2rem; padding: 0; }
+
+/* Chat history (Sprint 4): same width for every bubble, long words wrap, readable size. */
+[data-testid="stChatMessage"] { margin-bottom: 0.4rem; max-width: 100%; }
+[data-testid="stChatMessage"] p,
+[data-testid="stChatMessage"] li { font-size: 1.05rem; line-height: 1.55; overflow-wrap: anywhere; }
+[data-testid="stChatMessage"] > div { min-width: 0; }
