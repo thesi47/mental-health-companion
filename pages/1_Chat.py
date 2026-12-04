@@ -1,4 +1,4 @@
-"""Chat page (FE-005 to FE-016). Calls only src.services / src.schemas."""
+"""Chat page (FE-005 to FE-019). Calls only src.services / src.schemas."""
 import logging
 
 import streamlit as st
@@ -16,6 +16,7 @@ from ui.charts import waveform_chart
 from ui.components import crisis_banner, risk_badge, setup_page, why_panel
 from ui.demo import DEMO_NOTE, DEMO_SEQUENCES
 from ui.session import (
+    add_bot_turn,
     add_message,
     get_crisis_alert,
     get_messages,
@@ -44,13 +45,7 @@ def send_text(text: str):
     try:
         with st.spinner("Reading your message…"):
             turn = process_message(get_user_id(), text=text)
-        # The reply is a placeholder until Sprint 4.
-        add_message(
-            "bot",
-            "Here's what I picked up from your message.",
-            emotion=turn.emotion,
-            risk=getattr(turn, "risk", None),
-        )
+        add_bot_turn(turn)  # FE-017: the backend's reply text, shown exactly as sent
         note_crisis(turn)
     except ServiceError as e:
         return str(e)
@@ -92,14 +87,12 @@ with st.expander("🎤 Send a voice message"):
             error = result.error
         else:
             add_message("user", "🎤 Voice message", waveform=result.waveform)
-            add_message(
-                "bot",
-                "Here's what I picked up from your voice. " + SPEECH_HINT,
-                emotion=result.turn.emotion,
-                risk=getattr(result.turn, "risk", None),
-            )
+            add_bot_turn(result.turn, note=SPEECH_HINT)
             note_crisis(result.turn)
 
+# Decision (Sprint 4): once a crisis flag has been raised, the banner stays above the chat for the
+# rest of the session, however many normal messages follow. Each flagged turn also keeps a short
+# text marker in the history. "Start over" (demo mode) is what clears both.
 alert = get_crisis_alert()
 if alert is not None:
     with banner_slot:
@@ -112,6 +105,10 @@ if not messages:
 for m in messages:
     with st.chat_message("user" if m["role"] == "user" else "assistant"):
         st.write(m["text"])
+        if m.get("note"):
+            st.caption(m["note"])
+        if m.get("crisis") is not None:
+            st.warning("Support options are shown at the top of this page.", icon="⚠️")
         if m.get("waveform") is not None:
             waveform_chart(m["waveform"])
         if m.get("emotion") is not None:

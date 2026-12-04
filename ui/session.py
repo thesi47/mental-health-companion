@@ -35,14 +35,63 @@ def set_crisis_alert(crisis) -> None:
     st.session_state["crisis_alert"] = crisis
 
 
-def add_message(role: str, text: str, emotion=None, waveform=None, risk=None) -> None:
+def add_message(
+    role: str,
+    text: str,
+    emotion=None,
+    waveform=None,
+    risk=None,
+    tips=None,
+    follow_up: str = "",
+    crisis=None,
+    note: str | None = None,
+) -> None:
     """role is 'user' or 'bot'. emotion is an EmotionResult, risk a RiskResult (bot messages only).
 
-    waveform is an optional DataFrame for a voice message (FE-010).
+    waveform is an optional DataFrame for a voice message (FE-010). The last four are for bot
+    messages (Sprint 4): tips and follow_up come from the BotReply, crisis is the CrisisResult
+    of that turn (only kept when it is a crisis), note is a short frontend hint under the reply.
+    Each turn keeps its own emotion, risk and crisis flag, so history never shows the latest ones only.
     """
     message = {"role": role, "text": text, "emotion": emotion}
     if waveform is not None:
         message["waveform"] = waveform
     if risk is not None:
         message["risk"] = risk
+    if tips:
+        message["tips"] = list(tips)
+    if follow_up:
+        message["follow_up"] = follow_up
+    if crisis is not None:
+        message["crisis"] = crisis
+    if note:
+        message["note"] = note
     get_messages().append(message)
+
+
+# Used only when the backend sends a blank reply message; a normal reply is shown exactly as sent.
+EMPTY_REPLY_TEXT = "Thank you for sharing that with me."
+
+
+def add_bot_turn(turn, note: str | None = None) -> None:
+    """Store the bot side of a ChatTurn: the reply text exactly as the backend wrote it (FE-017).
+
+    The reply text is never rewritten or filtered here (sprint-4.md). Missing parts
+    (no reply, no tips, no follow-up) are simply left out of the stored message.
+    """
+    reply = getattr(turn, "reply", None)
+    message = getattr(reply, "message", None)
+    text = message if isinstance(message, str) and message.strip() else EMPTY_REPLY_TEXT
+    suggestions = getattr(reply, "suggestions", None)
+    follow_up = getattr(reply, "follow_up", "")
+    crisis = getattr(turn, "crisis", None)
+    add_message(
+        "bot",
+        text,
+        emotion=getattr(turn, "emotion", None),
+        risk=getattr(turn, "risk", None),
+        tips=suggestions if isinstance(suggestions, (list, tuple)) else None,
+        follow_up=follow_up if isinstance(follow_up, str) else "",
+        crisis=crisis if getattr(crisis, "is_crisis", False) else None,
+        note=note,
+    )
