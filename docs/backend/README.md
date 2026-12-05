@@ -88,7 +88,7 @@ Sprints 0 and 1 are built (BE-001…BE-010); the rest is Backlog in the guide. T
 - [x] BE-009 Text model evaluation (Must, M)
 - [x] BE-010 Real `analyze_text` (Must, S)
 
-### Sprint 2 — Speech emotion → `v0.2` · ✔ Backend closed and merged into `main`; release steps open (integration day, `MOCK_SPEECH` default, tag) · [sprint file](sprints/sprint-2.md) · [retrospective](sprints/sprint-2-retrospective.md) · [hand-off to frontend](handoff-sprint-2-to-frontend.md)
+### Sprint 2 — Speech emotion → `v0.2` · ✔ Backend closed and merged into `main`; release steps open (integration day, `MOCK_SPEECH` default, tag) · [sprint file](sprints/sprint-2.md) · [retrospective](../shared/retrospective.md) · [hand-off to frontend](handoff-sprint-2-to-frontend.md)
 - [x] BE-011 Speech dataset download (Must, M)
 - [x] BE-012 Audio feature extraction (Must, M)
 - [x] BE-013 Speech emotion model (Must, L)

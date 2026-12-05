@@ -76,7 +76,7 @@ Test with the frontend: valid wav/mp3, wrong type, empty file, too-long clip, mi
 Librosa tutorial (librosa.org/doc/latest/tutorial.html) · Deep learning with Keras (kaggle.com/learn/intro-to-deep-learning).
 
 ## Status
-- [x] BE-011 · [x] BE-012 · [x] BE-013 · [x] BE-014 · [x] BE-015 · [x] BE-016 · [x] BE-017 (optional) · [x] Model link in `models/README.md` · [x] Results table updated · [x] Hand-off note for the frontend ([handoff-sprint-2-to-frontend.md](../handoff-sprint-2-to-frontend.md)) · [x] Retrospective written ([sprint-2-retrospective.md](sprint-2-retrospective.md)) · [x] Pull request merged into `main` (squash and merge)
+- [x] BE-011 · [x] BE-012 · [x] BE-013 · [x] BE-014 · [x] BE-015 · [x] BE-016 · [x] BE-017 (optional) · [x] Model link in `models/README.md` · [x] Results table updated · [x] Hand-off note for the frontend ([handoff-sprint-2-to-frontend.md](../handoff-sprint-2-to-frontend.md)) · [x] Retrospective written ([retrospective.md](../../shared/retrospective.md)) · [x] Pull request merged into `main` (squash and merge)
 
 **Backend work for Sprint 2 is closed** (2026-11-27). All Must features are done and the model scores 0.538 accuracy / 0.512 macro-F1 (speaker-independent, acted speech).
 
