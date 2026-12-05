@@ -34,7 +34,7 @@ from src.schemas import (
     ServiceError,
 )
 from src.utils import audio_utils
-from src.database import interim_history
+from src.database import history_store, interim_history
 
 __all__ = [
     "ServiceError",
@@ -182,7 +182,7 @@ def get_audio_preview_data(audio_path: str) -> dict:
 def calculate_risk(user_id: str, emotion: EmotionResult) -> RiskResult:
     user_id = _clean_user_id(user_id)
     if settings.MOCK_RISK:
-        return mock_data.risk_for(emotion, interim_history.last_score(user_id))
+        return mock_data.risk_for(emotion, history_store.last_score(user_id))
     return _real("src.risk_scoring.scorer", "calculate_risk")(user_id, emotion)
 
 

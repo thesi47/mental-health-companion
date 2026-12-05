@@ -390,22 +390,14 @@ def test_delete_for_unknown_or_blank_user():
 
 
 # --- real branch (switch off) --------------------------------------------------------------
-@pytest.mark.parametrize(
-    "switch, call",
-    [
-        # MOCK_TEXT is covered in test_text_predict.py (the real predictor exists since BE-010)
-        # check_crisis is covered in test_crisis_detector.py (the real detector exists since BE-019)
-        # calculate_risk is covered in test_risk_scorer.py (the real scorer exists since BE-018)
-        # get_reply is covered in test_chatbot.py (the real generator exists since BE-022)
-        ("MOCK_DB", lambda: services.get_history("anna", 7)),
-        ("MOCK_DB", lambda: services.get_mood_summary("anna", 7)),
-        ("MOCK_DB", lambda: services.delete_user_data("anna")),
-    ],
-)
-def test_real_branch_without_an_implementation_raises_a_friendly_error(monkeypatch, switch, call):
-    monkeypatch.setattr(settings, switch, False)
+# Every service function now has a real implementation, each covered in its own test file:
+# test_text_predict.py, test_speech_predict.py, test_risk_scorer.py, test_crisis_detector.py,
+# test_chatbot.py and test_database.py. This keeps the generic "missing module" behaviour:
+def test_a_missing_real_module_becomes_a_friendly_error():
     with pytest.raises(ServiceError, match=re.escape(schemas.ERR_FEATURE_UNAVAILABLE)):
-        call()
+        services._real("src.this_module_does_not_exist", "anything")
+    with pytest.raises(ServiceError, match=re.escape(schemas.ERR_FEATURE_UNAVAILABLE)):
+        services._real("src.services", "this_name_does_not_exist")
 
 
 def test_real_analyze_audio_without_a_downloaded_model(monkeypatch, tmp_path):
@@ -451,8 +443,14 @@ def test_process_message_mixes_real_and_mock_parts(monkeypatch):
 
 def test_saving_with_the_database_switch_off_uses_the_real_storage(monkeypatch):
     saved = []
-    fake = types.SimpleNamespace(save_turn=lambda user_id, turn: saved.append((user_id, turn)))
+    fake = types.SimpleNamespace(
+        save_turn=lambda user_id, turn: saved.append((user_id, turn)),
+        get_history=lambda *args, **kwargs: [],  # the scorer and the reply logic read history too
+        last_score=lambda user_id: None,
+    )
     monkeypatch.setitem(sys.modules, "src.database.crud", fake)
+    import src.database
+    monkeypatch.setattr(src.database, "crud", fake, raising=False)  # `from src.database import crud` reads this attribute
     monkeypatch.setattr(settings, "MOCK_DB", False)
     turn = services.process_message("anna", text="I feel good")
     assert saved == [("anna", turn)]

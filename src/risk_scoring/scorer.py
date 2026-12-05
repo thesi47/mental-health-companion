@@ -25,7 +25,7 @@ import math
 from datetime import datetime, timedelta
 
 from config import settings
-from src.database import interim_history
+from src.database import history_store
 from src.schemas import ERR_EMPTY_USER_ID, EmotionResult, RiskResult, ServiceError
 
 HEAVY_THRESHOLD = 0.40  # a check-in at or above this counts as "heavy"
@@ -86,7 +86,7 @@ def level_for(score: float) -> str:
 
 def _history_events(user_id: str, now: datetime) -> list:
     cutoff = now - timedelta(hours=settings.RISK_WINDOW_HOURS)
-    records = [r for r in interim_history.records(user_id) if cutoff <= r.timestamp <= now]
+    records = [r for r in history_store.records(user_id) if cutoff <= r.timestamp <= now]
     records = records[-settings.RISK_MAX_EVENTS :]
     return [
         (

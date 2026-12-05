@@ -23,7 +23,7 @@ import random
 import zlib
 
 from src.chatbot import suggestions
-from src.database import interim_history
+from src.database import history_store
 from src.schemas import BotReply, EmotionResult, RiskResult
 
 LOW_CONFIDENCE = 0.55  # below this, the reply admits it may have misread the message
@@ -228,8 +228,8 @@ def build_reply(
 
 def get_reply(user_id: str, emotion: EmotionResult, risk: RiskResult) -> BotReply:
     """Real ``get_reply``: reads the user's recent emotions (never their text) to vary and to follow up."""
-    all_records = interim_history.records(user_id)
-    recent = interim_history.records(user_id, days=HISTORY_DAYS)
+    all_records = history_store.records(user_id)
+    recent = history_store.records(user_id, days=HISTORY_DAYS)
     return build_reply(
         emotion,
         risk,
