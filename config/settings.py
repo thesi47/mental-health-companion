@@ -114,3 +114,17 @@ DB_PORT: int = _get_int("DB_PORT", 3306)
 DB_NAME: str = os.environ.get("DB_NAME", "mental_health_companion")
 DB_USER: str = os.environ.get("DB_USER", "")
 DB_PASSWORD: str = os.environ.get("DB_PASSWORD", "")
+DB_CONNECT_TIMEOUT: int = _get_int("DB_CONNECT_TIMEOUT", 5)  # seconds to wait for MySQL before giving up
+# The project database is MySQL. "sqlite" (a single local file) exists for the automatic tests
+# and for trying the storage without MySQL; it needs no server and no password.
+DB_BACKEND: str = os.environ.get("DB_BACKEND", "mysql").strip().lower()
+SQLITE_PATH: Path = _get_path("SQLITE_PATH", "data/local_history.sqlite")
+
+# --- Privacy (Sprint 5, BE-028) -------------------------------------------------------------
+# The nickname is never stored: only a salted hash of it. The salt comes from .env, or, when
+# it is empty, from a file that is created on first use (inside data/, which is git-ignored).
+# Losing the salt means the old history can no longer be found, so back the file up with the data.
+USER_ID_SALT: str = os.environ.get("USER_ID_SALT", "")
+USER_ID_SALT_FILE: Path = _get_path("USER_ID_SALT_FILE", "data/user_id_salt.txt")
+SESSION_GAP_MINUTES: int = _get_int("SESSION_GAP_MINUTES", 30)  # a pause longer than this starts a new session
+BACKUP_DIR: Path = _get_path("BACKUP_DIR", "data/backups")  # git-ignored; backups hold (hashed) user data

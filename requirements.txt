@@ -17,7 +17,7 @@ pytest
 # soundfile
 # tensorflow
 # -- Sprint 5: database (pick one MySQL driver and note it in the decision log) --
-# mysql-connector-python
+pymysql
 
 # ===== frontend =====
 streamlit
