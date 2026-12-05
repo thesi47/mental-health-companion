@@ -13,7 +13,7 @@ I ticked the BE-018 and BE-019 boxes and wrote their `decisions.md` lines in tho
 | `docs/shared/decisions.md` | Add one dated line under "Assumptions" for BE-020 (the `07` script and its tests, no contract change), and one for BE-021 (skipped in Sprint 3; transcription planned instead). Row 13 (sprint length and review day) is still open. |
 | `README.md` (root, shared) | The roadmap table is behind: Sprint 2 still says "Not started" (merged; release steps open) and Sprint 3 will need a row update at its review. Tell Akash because it is a shared file. |
 | `docs/shared/decisions.md` (correction) | My BE-019 line says the crisis detector matches "36 phrases". The correct number is **35** (`len(CRISIS_PHRASES)`). Fix it in that line. |
-| `docs/backend/sprints/sprint-3-retrospective.md` | Written as a draft in this branch. Read it, edit it together with Akash, then remove the word "Draft". |
+| `docs/shared/retrospective.md` | All retrospectives now live in this one file (Sprint 3 moved here from its own file). Read the Sprint 3 and Sprint 4 sections, edit them together with Akash, then remove the word "Draft". |
 
 Akash's files are his: his trackers (`docs/frontend/README.md` says 10 of 26, `docs/frontend/sprints/sprint-3.md` has FE-012 to FE-016 unticked and `sprint-2.md` has "Tested with real `analyze_audio`" unticked) are behind his finished code. Ask him to update them.
 

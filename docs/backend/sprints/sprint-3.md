@@ -11,7 +11,7 @@
 | **Delivered to frontend** | Real `calculate_risk` and `check_crisis`; verified `config/helplines.json` |
 
 ## Carried over from Sprint 2 (prepared 2026-11-27)
-Sprint 2 is finished on the backend ([retrospective](sprint-2-retrospective.md), [hand-off note](../handoff-sprint-2-to-frontend.md)). Three joint steps are still open and do **not** block this sprint; do them when the frontend developer is ready, in this order: integration day for audio (`python notebooks/06_audio_integration_check.py`, then the microphone), the `MOCK_SPEECH` default in a tiny PR, the `v0.2` tag after the merge.
+Sprint 2 is finished on the backend ([retrospective](../../shared/retrospective.md), [hand-off note](../handoff-sprint-2-to-frontend.md)). Three joint steps are still open and do **not** block this sprint; do them when the frontend developer is ready, in this order: integration day for audio (`python notebooks/06_audio_integration_check.py`, then the microphone), the `MOCK_SPEECH` default in a tiny PR, the `v0.2` tag after the merge.
 
 What already exists for this sprint:
 - `services.calculate_risk` and `services.check_crisis` have mock versions; the real ones plug in at the same place, with the same signatures (lazy import, as for text and speech). In mock mode a crisis flag raises the risk to at least the high threshold and adds a reason (decision of 2026-11-02); keep that behaviour in the real version.
