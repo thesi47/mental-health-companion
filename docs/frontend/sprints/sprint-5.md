@@ -70,7 +70,7 @@ Set `MOCK_DB=false`. Test: new user (empty state), several messages then dashboa
 Altair (altair-viz.github.io) · Plotly for Python (plotly.com/python).
 
 ## Status
-- [ ] FE-020 · [ ] FE-021 · [ ] FE-022 · [ ] FE-023 · [ ] FE-024 · [ ] Integration checklist (`get_history`, `get_mood_summary`, `delete_user_data`) ticked · [ ] Sprint review done · [ ] Retrospective written
+- [x] FE-020 · [x] FE-021 · [x] FE-022 · [x] FE-023 · [x] FE-024 · [ ] Integration checklist (`get_history`, `get_mood_summary`, `delete_user_data`) ticked · [ ] Sprint review done · [ ] Retrospective written
 
 ## Prompt starters for your AI assistant
 > "Read `docs/frontend/sprints/sprint-5.md` and `docs/shared/contract.md`. Build `pages/2_Mood_Dashboard.py` using `get_mood_summary` and `get_history` from `src.services`, with chart helpers in `ui/charts.py` (Altair), a days filter, empty states, and a two-step delete-my-data button calling `delete_user_data`."

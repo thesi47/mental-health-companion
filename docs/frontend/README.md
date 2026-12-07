@@ -83,30 +83,30 @@ Nothing has been built yet (all items are Backlog in the guide). Tick a box only
 - [x] FE-011 Audio input validation (Must, S)
 
 ### Sprint 3 — Risk and safety → `v0.3` · Defense 2 · [sprint file](sprints/sprint-3.md)
-- [ ] FE-012 Risk badge (Must, S)
-- [ ] FE-013 Crisis alert banner (Must, M)
-- [ ] FE-014 Resources page (Must, M)
-- [ ] FE-015 "Why this score" panel (Should, S)
-- [ ] FE-016 Defense demo mode (Should, S)
+- [x] FE-012 Risk badge (Must, S)
+- [x] FE-013 Crisis alert banner (Must, M)
+- [x] FE-014 Resources page (Must, M)
+- [x] FE-015 "Why this score" panel (Should, S)
+- [x] FE-016 Defense demo mode (Should, S)
 
 ### Sprint 4 — Supportive chatbot → `v0.4` · [sprint file](sprints/sprint-4.md)
-- [ ] FE-017 Chat history (Must, M)
-- [ ] FE-018 Coping tip cards (Must, S)
-- [ ] FE-019 Follow-up and quick replies (Should, M)
+- [x] FE-017 Chat history (Must, M)
+- [x] FE-018 Coping tip cards (Must, S)
+- [x] FE-019 Follow-up and quick replies (Should, M)
 
 ### Sprint 5 — Storage and dashboard → `v0.5` · [sprint file](sprints/sprint-5.md)
-- [ ] FE-020 User identity screen (Must, S)
-- [ ] FE-021 Mood trend chart (Must, M)
-- [ ] FE-022 Emotion distribution chart (Must, S)
-- [ ] FE-023 History table and filter (Should, M)
-- [ ] FE-024 Delete my data (Must, S)
+- [x] FE-020 User identity screen (Must, S)
+- [x] FE-021 Mood trend chart (Must, M)
+- [x] FE-022 Emotion distribution chart (Must, S)
+- [x] FE-023 History table and filter (Should, M)
+- [x] FE-024 Delete my data (Must, S)
 
 ### Sprint 6 — Integration and polish → `v1.0` · Defense 3 · [sprint file](sprints/sprint-6.md)
 - [ ] FE-025 UI polish and accessibility (Should, M)
 - [ ] FE-026 Screenshots and demo video (Must, S)
 - [ ] Later: FE-027 Dark mode (Could, S) — only if time remains
 
-**Progress: 10 of 26 planned features done** (FE-001…FE-026; FE-027 is "Later").
+**Progress: 23 of 26 planned features done** (FE-001…FE-026; FE-027 is "Later").
 Priority: Must = project fails without it · Should = important · Could = nice to have. Size: S ≈ half a day, M = 1–2 days, L = 3+ days.
 
 ## Working with an AI assistant
