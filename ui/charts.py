@@ -5,7 +5,8 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from ui.components import RISK_STYLE
+from ui.cards import DEFAULT_EMOJI, EMOTION_VIEW
+from ui.components import EMOTION_STYLE, RISK_STYLE
 
 
 def waveform_chart(frame) -> None:
@@ -99,4 +100,80 @@ def mood_trend_chart(summary) -> bool:
     st.altair_chart(chart, width="stretch", alt=description)
     edge_words = " and ".join(f"{RISK_STYLE[name]['label']} ({start:.2f})" for name, start in RISK_BANDS[1:])
     st.caption(f"Dashed lines show where {edge_words} start.")
+    return True
+
+
+# --- Emotion distribution (FE-022) -----------------------------------------------------
+_FALLBACK_EMOTION_COLOR = "#55636B"
+_EMOTION_COLUMNS = ["emotion", "label", "count", "share", "color"]
+
+
+def emotion_frame(summary) -> pd.DataFrame:
+    """MoodSummary.emotion_counts -> DataFrame(emotion, label, count, share, color), most common first.
+
+    Counts that are not whole numbers above zero are skipped. Unknown emotion names still get a
+    bar (grey, generic icon) so a new backend label never breaks the page.
+    """
+    counts = getattr(summary, "emotion_counts", None)
+    if not isinstance(counts, dict):
+        return pd.DataFrame(columns=_EMOTION_COLUMNS)
+    rows = []
+    for raw_name, raw_count in counts.items():
+        number = pd.to_numeric(raw_count, errors="coerce") if not isinstance(raw_count, bool) else float("nan")
+        name = str(raw_name).strip().lower()
+        if not name or pd.isna(number) or number < 1:
+            continue
+        count = int(number)
+        rows.append(
+            {
+                "emotion": name,
+                "label": f"{EMOTION_VIEW.get(name, DEFAULT_EMOJI)} {name.capitalize()} ({count})",
+                "count": count,
+                "color": EMOTION_STYLE.get(name, {}).get("color", _FALLBACK_EMOTION_COLOR),
+            }
+        )
+    frame = pd.DataFrame(rows, columns=[c for c in _EMOTION_COLUMNS if c != "share"])
+    if frame.empty:
+        return pd.DataFrame(columns=_EMOTION_COLUMNS)
+    frame["share"] = frame["count"] / frame["count"].sum()
+    frame = frame.sort_values(["count", "emotion"], ascending=[False, True]).reset_index(drop=True)
+    return frame[_EMOTION_COLUMNS]
+
+
+def distribution_text(summary):
+    """One plain sentence under the chart (total and most common emotion), or None without data."""
+    frame = emotion_frame(summary)
+    if frame.empty:
+        return None
+    top = frame.iloc[0]
+    total = int(frame["count"].sum())
+    noun = "check-in" if total == 1 else "check-ins"
+    return f"{total} {noun} in this period. Most common: {top['emotion'].capitalize()} ({int(top['count'])})."
+
+
+def emotion_distribution_chart(summary) -> bool:
+    """Draw how often each emotion was recorded as horizontal bars. Returns False if nothing to draw.
+
+    Every bar is labelled with its icon, emotion name and number, so color is never the only signal.
+    """
+    frame = emotion_frame(summary)
+    if frame.empty:
+        return False
+    order = list(frame["label"])
+    top = int(frame["count"].max())
+    base = alt.Chart(frame).encode(
+        y=alt.Y("label:N", sort=order, title=None, axis=alt.Axis(labelLimit=180)),
+        x=alt.X("count:Q", title="Check-ins", scale=alt.Scale(domain=[0, top]), axis=alt.Axis(tickMinStep=1, format="d")),
+    )
+    bars = base.mark_bar().encode(
+        color=alt.Color("color:N", scale=None, legend=None),
+        tooltip=[
+            alt.Tooltip("label:N", title="Emotion"),
+            alt.Tooltip("count:Q", title="Check-ins"),
+            alt.Tooltip("share:Q", title="Share", format=".0%"),
+        ],
+    )
+    chart = bars.properties(height=max(120, 44 * len(frame)))
+    description = "Bar chart of how often each emotion was recorded. " + (distribution_text(summary) or "")
+    st.altair_chart(chart, width="stretch", alt=description)
     return True

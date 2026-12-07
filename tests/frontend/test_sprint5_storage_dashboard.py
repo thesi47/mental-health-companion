@@ -402,6 +402,10 @@ def charts(at: AppTest) -> list:
     return at.get("vega_lite_chart")
 
 
+def trend_charts(at: AppTest) -> list:
+    return [c for c in charts(at) if "Average risk" in c.proto.spec]
+
+
 def patch_summary(monkeypatch, result):
     def fake(user_id, days=30):
         if isinstance(result, Exception):
@@ -448,7 +452,7 @@ def test_mood_trend_chart_returns_false_without_data():
 def test_dashboard_draws_the_trend_with_the_mock_backend():
     at = open_dashboard()
     assert not at.exception and not at.error
-    assert len(charts(at)) == 1
+    assert len(trend_charts(at)) == 1
     assert any("Latest day" in c.value for c in at.caption)
 
 
@@ -467,14 +471,14 @@ def test_dashboard_asks_the_backend_for_this_user_and_30_days(monkeypatch):
 def test_dashboard_with_one_record_still_draws(monkeypatch):
     patch_summary(monkeypatch, make_summary(1, 0.55))
     at = open_dashboard()
-    assert not at.exception and len(charts(at)) == 1
+    assert not at.exception and len(trend_charts(at)) == 1
     assert any("Moderate" in c.value for c in at.caption)
 
 
 def test_dashboard_with_thirty_days_draws(monkeypatch):
     patch_summary(monkeypatch, MoodSummary(days_back(30), [round(i / 30, 3) for i in range(30)], {"sad": 30}))
     at = open_dashboard()
-    assert not at.exception and len(charts(at)) == 1
+    assert not at.exception and len(trend_charts(at)) == 1
 
 
 def test_dashboard_empty_history_shows_a_friendly_message_not_a_chart(monkeypatch):
@@ -509,5 +513,89 @@ def test_dashboard_survives_a_malformed_summary(monkeypatch):
 
 def test_trend_markers_use_shape_as_well_as_color(monkeypatch):
     patch_summary(monkeypatch, make_summary(5, 0.8))
-    spec = charts(open_dashboard())[0].proto.spec
+    spec = trend_charts(open_dashboard())[0].proto.spec
     assert '"shape"' in spec and '"color"' in spec and "Risk level" in spec
+
+
+# ------------------------------------------------------------------ FE-022 emotion distribution chart
+from ui.charts import distribution_text, emotion_distribution_chart, emotion_frame  # noqa: E402
+
+
+def emotion_charts(at: AppTest) -> list:
+    return [c for c in charts(at) if "Check-ins" in c.proto.spec]
+
+
+def test_emotion_frame_sorts_by_count_and_labels_each_bar():
+    frame = emotion_frame(MoodSummary([], [], {"happy": 2, "sad": 5, "angry": 2}))
+    assert list(frame["emotion"]) == ["sad", "angry", "happy"]  # most common first, ties by name
+    assert list(frame["count"]) == [5, 2, 2]
+    assert frame["share"].sum() == pytest.approx(1.0)
+    assert list(frame["label"].str.split(" ", n=1).str[1]) == ["Sad (5)", "Angry (2)", "Happy (2)"]
+
+
+@pytest.mark.parametrize(
+    "counts",
+    [None, {}, [], "text", {"sad": 0}, {"sad": -3}, {"sad": "many"}, {"sad": None}, {"sad": True}, {"": 4}],
+)
+def test_emotion_frame_skips_unusable_counts(counts):
+    assert emotion_frame(MoodSummary([], [], counts)).empty
+
+
+def test_unknown_emotion_still_gets_a_bar():
+    frame = emotion_frame(MoodSummary([], [], {"Surprised": 3.0, "sad": "2"}))
+    assert set(frame["emotion"]) == {"surprised", "sad"}
+    assert frame.set_index("emotion").loc["surprised", "count"] == 3
+
+
+def test_distribution_text_names_total_and_top_emotion():
+    assert distribution_text(MoodSummary([], [], {"sad": 4, "happy": 2})) == "6 check-ins in this period. Most common: Sad (4)."
+    assert distribution_text(MoodSummary([], [], {"happy": 1})) == "1 check-in in this period. Most common: Happy (1)."
+    assert distribution_text(MoodSummary([], [], {})) is None
+
+
+def test_emotion_chart_returns_false_without_data():
+    assert emotion_distribution_chart(MoodSummary([], [], {})) is False
+
+
+def test_dashboard_draws_both_charts_with_the_mock_backend():
+    at = open_dashboard()
+    assert not at.exception and not at.error
+    assert len(trend_charts(at)) == 1 and len(emotion_charts(at)) == 1
+    assert any("Most common" in c.value for c in at.caption)
+
+
+def test_dashboard_with_one_emotion_and_one_record(monkeypatch):
+    patch_summary(monkeypatch, MoodSummary(days_back(1), [0.2], {"happy": 1}))
+    at = open_dashboard()
+    assert not at.exception
+    assert len(trend_charts(at)) == 1 and len(emotion_charts(at)) == 1
+
+
+def test_dashboard_with_all_five_emotions_over_30_days(monkeypatch):
+    counts = {"happy": 9, "sad": 8, "stressed": 7, "angry": 3, "neutral": 11}
+    patch_summary(monkeypatch, MoodSummary(days_back(30), [0.3] * 30, counts))
+    at = open_dashboard()
+    assert not at.exception and len(emotion_charts(at)) == 1
+    assert any("38 check-ins" in c.value for c in at.caption)
+
+
+def test_dashboard_without_emotion_counts_still_shows_the_trend(monkeypatch):
+    patch_summary(monkeypatch, MoodSummary(days_back(3), [0.2, 0.3, 0.4], {}))
+    at = open_dashboard()
+    assert not at.exception
+    assert len(trend_charts(at)) == 1 and emotion_charts(at) == []
+    assert any("No emotions recorded" in i.value for i in at.info)
+
+
+def test_dashboard_without_daily_scores_still_shows_the_emotions(monkeypatch):
+    patch_summary(monkeypatch, MoodSummary([], [], {"sad": 2}))
+    at = open_dashboard()
+    assert not at.exception
+    assert trend_charts(at) == [] and len(emotion_charts(at)) == 1
+    assert any("No daily scores" in i.value for i in at.info)
+
+
+def test_emotion_bars_are_labelled_so_color_is_not_the_only_signal(monkeypatch):
+    patch_summary(monkeypatch, MoodSummary(days_back(2), [0.2, 0.3], {"sad": 4, "happy": 2}))
+    spec = emotion_charts(open_dashboard())[0].proto.spec
+    assert "Sad (4)" in spec and "Happy (2)" in spec  # name and number sit on the axis, in any theme
