@@ -95,3 +95,15 @@ def add_bot_turn(turn, note: str | None = None) -> None:
         crisis=crisis if getattr(crisis, "is_crisis", False) else None,
         note=note,
     )
+
+
+# --- Quick replies (FE-019) ------------------------------------------------------------
+# A tapped quick reply is parked in session state by the button callback and sent at the top of
+# the next run, so the new messages are drawn in the same pass.
+def queue_quick_reply(text: str) -> None:
+    st.session_state["pending_quick"] = text
+
+
+def pop_quick_reply():
+    """Return the parked quick reply (and forget it, so it is never sent twice), or None."""
+    return st.session_state.pop("pending_quick", None)
