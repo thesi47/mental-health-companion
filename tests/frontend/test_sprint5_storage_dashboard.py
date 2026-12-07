@@ -120,3 +120,86 @@ def test_tips_work_with_the_mock_backend():
     at = send(chat_page(), "I'm so stressed about my exam deadline.")
     assert not at.exception
     assert "💡" in md(at)  # the mock reply always carries tips
+
+
+# ------------------------------------------------------------ FE-019 follow-up and quick replies
+from ui.components import QUICK_REPLIES  # noqa: E402
+
+
+def quick_buttons(at: AppTest) -> list:
+    return [b for b in at.button if str(b.key).startswith("quick_reply_")]
+
+
+def test_follow_up_question_is_shown_under_the_newest_reply(patch_backend):
+    patch_backend(fake_turn(follow_up="What feels most urgent right now?"))
+    at = send(chat_page(), "hello")
+    assert not at.exception
+    assert "**What feels most urgent right now?**" in md(at)
+
+
+def test_only_the_newest_follow_up_is_shown(patch_backend):
+    patch_backend(fake_turn(follow_up="Question for every turn?"))
+    at = send(chat_page(), "first")
+    send(at, "second")
+    assert md(at).count("Question for every turn?") == 1
+
+
+def test_quick_replies_appear_with_a_follow_up(patch_backend):
+    patch_backend(fake_turn(follow_up="How has your day been?"))
+    at = send(chat_page(), "hello")
+    assert [b.label for b in quick_buttons(at)] == list(QUICK_REPLIES)
+
+
+def test_no_quick_replies_without_a_follow_up_or_without_messages(patch_backend):
+    assert quick_buttons(chat_page()) == []
+    patch_backend(fake_turn(follow_up=""))
+    at = send(chat_page(), "hello")
+    assert quick_buttons(at) == []
+
+
+def test_no_quick_replies_after_a_crisis_flag(patch_backend):
+    patch_backend(fake_turn(follow_up="Are you safe right now?", crisis=True))
+    at = send(chat_page(), "a dummy crisis phrase")
+    assert not at.exception
+    assert quick_buttons(at) == []
+    assert "**Are you safe right now?**" in md(at)  # the question itself still shows
+
+
+def test_tapping_a_quick_reply_sends_it_once_and_gets_an_answer():
+    at = send(chat_page(), "I feel sad and lonely tonight.")
+    before = len(messages(at))
+    quick_buttons(at)[0].click().run()
+    assert not at.exception
+    after = messages(at)
+    assert len(after) == before + 2
+    assert after[-2]["role"] == "user" and after[-2]["text"] == QUICK_REPLIES[0]
+    assert after[-1]["role"] == "bot"
+    at.run()  # an ordinary rerun must not send it again
+    assert len(messages(at)) == before + 2
+
+
+def test_a_failing_quick_reply_shows_a_friendly_message(monkeypatch):
+    calls = {"n": 0}
+
+    def flaky(user_id, text=None, audio_path=None):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return fake_turn(follow_up="Tell me more?")
+        raise ServiceError("Please try again in a moment.")
+
+    monkeypatch.setattr(services, "process_message", flaky)
+    at = send(chat_page(), "hello")
+    quick_buttons(at)[1].click().run()
+    assert not at.exception
+    assert any("Please try again in a moment." in e.value for e in at.error)
+    assert quick_buttons(at) == []  # the newest message is now the user's, so no quick replies
+
+
+def test_an_unknown_parked_reply_is_ignored(patch_backend):
+    patch_backend(RuntimeError("must not be called"))
+    at = chat_page()
+    at.session_state["pending_quick"] = "something that is not a quick reply"
+    at.run()
+    assert not at.exception
+    assert not at.error
+    assert "pending_quick" not in at.session_state

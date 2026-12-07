@@ -13,7 +13,16 @@ except ImportError:  # pragma: no cover
 from ui.audio_input import SPEECH_HINT, render_voice_input, send_voice_message
 from ui.cards import emotion_card, error_box
 from ui.charts import waveform_chart
-from ui.components import crisis_banner, risk_badge, setup_page, tip_cards, why_panel
+from ui.components import (
+    QUICK_REPLIES,
+    crisis_banner,
+    follow_up_question,
+    quick_replies,
+    risk_badge,
+    setup_page,
+    tip_cards,
+    why_panel,
+)
 from ui.demo import DEMO_NOTE, DEMO_SEQUENCES
 from ui.session import (
     add_bot_turn,
@@ -21,6 +30,8 @@ from ui.session import (
     get_crisis_alert,
     get_messages,
     get_user_id,
+    pop_quick_reply,
+    queue_quick_reply,
     reset_chat,
     set_crisis_alert,
 )
@@ -55,6 +66,7 @@ def send_text(text: str):
     return None
 
 
+queued_reply = pop_quick_reply()  # a quick reply tapped on the previous run (FE-019)
 text = st.chat_input("How are you feeling today?")
 error = None
 
@@ -63,6 +75,8 @@ if text is not None:
         st.warning("Please type a message before sending.")
     else:
         error = send_text(text)
+elif queued_reply in QUICK_REPLIES:  # only the fixed sentences are ever sent this way
+    error = send_text(queued_reply)
 
 # Defense demo mode (FE-016): buttons that send dummy sample messages.
 with st.sidebar.expander("🎬 Demo mode (for presentations)"):
@@ -114,6 +128,8 @@ for position, m in enumerate(messages):
             st.warning("Support options are shown at the top of this page.", icon="⚠️")
         if m.get("tips"):
             tip_cards(m["tips"], expanded=(position == latest_bot))  # FE-018
+        if m.get("follow_up") and position == latest_bot:
+            follow_up_question(m["follow_up"])  # FE-019: only the newest question is still current
         if m.get("waveform") is not None:
             waveform_chart(m["waveform"])
         if m.get("emotion") is not None:
@@ -121,6 +137,13 @@ for position, m in enumerate(messages):
         if m.get("risk") is not None:
             risk_badge(m["risk"])
             why_panel(m["risk"])
+
+# FE-019: quick replies under the newest reply. Not after a crisis flag (support comes first),
+# and only when the reply asked a follow-up question.
+if messages and messages[-1]["role"] != "user":
+    newest = messages[-1]
+    if newest.get("follow_up") and newest.get("crisis") is None:
+        quick_replies(queue_quick_reply)
 
 if error:
     error_box(error)

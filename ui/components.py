@@ -244,3 +244,28 @@ def tip_cards(tips, expanded: bool = True) -> None:
     else:
         with st.expander("Tips from this reply"):
             draw()
+
+
+# --- Follow-up question and quick replies (FE-019) -------------------------------------
+# Fixed, gentle sentences. Tapping one sends it as the user's next message through the normal
+# backend call, so it is handled (and never stored as raw text) like anything typed.
+QUICK_REPLIES = (
+    "I'd like to talk about it.",
+    "I'm not sure how I feel.",
+    "I feel a little better now.",
+    "I need a quiet moment.",
+)
+
+
+def follow_up_question(text) -> None:
+    """The backend's follow-up question, shown under the newest reply. Blank text shows nothing."""
+    question = "" if text is None else str(text).strip()
+    if question:
+        st.markdown("**" + question.replace("$", "\\$") + "**")
+
+
+def quick_replies(on_pick) -> None:
+    """One full-width button per quick reply. `on_pick(text)` runs when one is tapped."""
+    st.caption("Or tap a quick reply")
+    for index, label in enumerate(QUICK_REPLIES):
+        st.button(label, key=f"quick_reply_{index}", on_click=on_pick, args=(label,), width="stretch")
