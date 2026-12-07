@@ -371,3 +371,143 @@ def test_typing_then_pressing_the_button_gives_no_error():
     assert not at.exception
     assert not at.error
     assert at.session_state["user_id"] == "sam"
+
+
+# ------------------------------------------------------------------ FE-021 mood trend chart
+from datetime import date, timedelta  # noqa: E402
+
+from src.database import interim_history  # noqa: E402
+from src.schemas import MoodSummary  # noqa: E402
+from ui.charts import latest_level_text, mood_trend_chart, risk_level_for, summary_frame  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def fresh_mock_history():
+    """The mock history lives in memory for the whole test run; start every test from nothing."""
+    interim_history.reset_all()
+    yield
+    interim_history.reset_all()
+
+
+def days_back(n: int) -> list:
+    today = date.today()
+    return [(today - timedelta(days=n - 1 - i)).isoformat() for i in range(n)]
+
+
+def make_summary(n: int, score: float = 0.5, counts=None) -> MoodSummary:
+    return MoodSummary(days_back(n), [score] * n, {"sad": 2, "happy": 1} if counts is None else counts)
+
+
+def charts(at: AppTest) -> list:
+    return at.get("vega_lite_chart")
+
+
+def patch_summary(monkeypatch, result):
+    def fake(user_id, days=30):
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+    monkeypatch.setattr(services, "get_mood_summary", fake)
+
+
+def open_dashboard(name: str = "Sam") -> AppTest:
+    return pick_nickname(dashboard_page(), name)
+
+
+@pytest.mark.parametrize("score, word", [(0.0, "Low"), (0.39, "Low"), (0.40, "Moderate"), (0.69, "Moderate"), (0.70, "High"), (1.0, "High")])
+def test_risk_level_words_follow_the_bands(score, word):
+    assert risk_level_for(score) == word
+
+
+def test_summary_frame_handles_empty_and_odd_input():
+    assert summary_frame(None).empty
+    assert summary_frame(MoodSummary([], [], {})).empty
+    assert summary_frame(MoodSummary(["not a date", None], ["x", 0.2], {})).empty
+    assert list(summary_frame(MoodSummary([], [], {})).columns) == ["date", "score", "level"]
+
+
+def test_summary_frame_sorts_clamps_and_drops_extras():
+    summary = MoodSummary(["2026-01-03", "2026-01-01", "2026-01-02", "2026-01-04"], [1.7, -0.5, 0.45], {})
+    frame = summary_frame(summary)  # the 4th date has no score
+    assert [d.day for d in frame["date"]] == [1, 2, 3]
+    assert list(frame["score"]) == [0.0, 0.45, 1.0]
+    assert list(frame["level"]) == ["Low", "Moderate", "High"]
+
+
+def test_latest_level_text_names_the_level_and_score():
+    text = latest_level_text(MoodSummary(["2026-01-01", "2026-01-02"], [0.1, 0.52], {}))
+    assert text == "Latest day (02 Jan 2026): Moderate (average score 0.52)."
+    assert latest_level_text(MoodSummary([], [], {})) is None
+
+
+def test_mood_trend_chart_returns_false_without_data():
+    assert mood_trend_chart(MoodSummary([], [], {})) is False
+
+
+def test_dashboard_draws_the_trend_with_the_mock_backend():
+    at = open_dashboard()
+    assert not at.exception and not at.error
+    assert len(charts(at)) == 1
+    assert any("Latest day" in c.value for c in at.caption)
+
+
+def test_dashboard_asks_the_backend_for_this_user_and_30_days(monkeypatch):
+    calls = []
+
+    def spy(user_id, days=30):
+        calls.append((user_id, days))
+        return make_summary(3)
+
+    monkeypatch.setattr(services, "get_mood_summary", spy)
+    open_dashboard("Blue Fox")
+    assert calls and calls[-1] == ("blue fox", 30)
+
+
+def test_dashboard_with_one_record_still_draws(monkeypatch):
+    patch_summary(monkeypatch, make_summary(1, 0.55))
+    at = open_dashboard()
+    assert not at.exception and len(charts(at)) == 1
+    assert any("Moderate" in c.value for c in at.caption)
+
+
+def test_dashboard_with_thirty_days_draws(monkeypatch):
+    patch_summary(monkeypatch, MoodSummary(days_back(30), [round(i / 30, 3) for i in range(30)], {"sad": 30}))
+    at = open_dashboard()
+    assert not at.exception and len(charts(at)) == 1
+
+
+def test_dashboard_empty_history_shows_a_friendly_message_not_a_chart(monkeypatch):
+    patch_summary(monkeypatch, MoodSummary([], [], {}))
+    at = open_dashboard()
+    assert not at.exception and not at.error
+    assert charts(at) == []
+    assert any("No data yet" in i.value for i in at.info)
+
+
+def test_dashboard_service_error_is_a_friendly_message(monkeypatch):
+    patch_summary(monkeypatch, ServiceError("Your history is not available right now. Please try again later."))
+    at = open_dashboard()
+    assert not at.exception
+    assert charts(at) == []
+    assert any("not available right now" in e.value for e in at.error)
+
+
+def test_dashboard_unexpected_error_does_not_crash(monkeypatch):
+    patch_summary(monkeypatch, RuntimeError("boom"))
+    at = open_dashboard()
+    assert not at.exception
+    assert any("Something unexpected went wrong" in e.value for e in at.error)
+
+
+def test_dashboard_survives_a_malformed_summary(monkeypatch):
+    patch_summary(monkeypatch, MoodSummary(["bad", "2026-01-01"], [None, "nope"], {}))
+    at = open_dashboard()
+    assert not at.exception
+    assert charts(at) == [] and any("No data yet" in i.value for i in at.info)
+
+
+def test_trend_markers_use_shape_as_well_as_color(monkeypatch):
+    patch_summary(monkeypatch, make_summary(5, 0.8))
+    spec = charts(open_dashboard())[0].proto.spec
+    assert '"shape"' in spec and '"color"' in spec and "Risk level" in spec
