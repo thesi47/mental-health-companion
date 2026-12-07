@@ -415,6 +415,15 @@ def patch_summary(monkeypatch, result):
     monkeypatch.setattr(services, "get_mood_summary", fake)
 
 
+def patch_history(monkeypatch, result):
+    def fake(user_id, days=30):
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+    monkeypatch.setattr(services, "get_history", fake)
+
+
 def open_dashboard(name: str = "Sam") -> AppTest:
     return pick_nickname(dashboard_page(), name)
 
@@ -483,6 +492,7 @@ def test_dashboard_with_thirty_days_draws(monkeypatch):
 
 def test_dashboard_empty_history_shows_a_friendly_message_not_a_chart(monkeypatch):
     patch_summary(monkeypatch, MoodSummary([], [], {}))
+    patch_history(monkeypatch, [])
     at = open_dashboard()
     assert not at.exception and not at.error
     assert charts(at) == []
@@ -506,6 +516,7 @@ def test_dashboard_unexpected_error_does_not_crash(monkeypatch):
 
 def test_dashboard_survives_a_malformed_summary(monkeypatch):
     patch_summary(monkeypatch, MoodSummary(["bad", "2026-01-01"], [None, "nope"], {}))
+    patch_history(monkeypatch, [])
     at = open_dashboard()
     assert not at.exception
     assert charts(at) == [] and any("No data yet" in i.value for i in at.info)
@@ -599,3 +610,143 @@ def test_emotion_bars_are_labelled_so_color_is_not_the_only_signal(monkeypatch):
     patch_summary(monkeypatch, MoodSummary(days_back(2), [0.2, 0.3], {"sad": 4, "happy": 2}))
     spec = emotion_charts(open_dashboard())[0].proto.spec
     assert "Sad (4)" in spec and "Happy (2)" in spec  # name and number sit on the axis, in any theme
+
+
+# ------------------------------------------------------------------ FE-023 history table and filter
+from src.schemas import HistoryRecord  # noqa: E402
+from ui.dashboard import DAY_CHOICES, HISTORY_COLUMNS, MAX_TABLE_ROWS, history_frame  # noqa: E402
+
+
+def record(day_offset=0, hour=12, emotion="sad", level="moderate", source="text", score=0.5, confidence=0.8):
+    when = datetime.combine(date.today() - timedelta(days=day_offset), datetime.min.time()).replace(hour=hour)
+    return HistoryRecord(when, emotion, confidence, score, level, source)
+
+
+def table(at: AppTest):
+    return at.dataframe[0].value
+
+
+def test_history_frame_is_empty_for_nothing_and_for_junk():
+    assert history_frame(None).empty and history_frame([]).empty
+    assert list(history_frame([]).columns) == HISTORY_COLUMNS
+    assert history_frame([HistoryRecord(None, "sad", 0.5, 0.5, "low", "text"), object()]).empty
+
+
+def test_history_frame_newest_first_with_words_not_only_colors():
+    frame = history_frame([record(2, emotion="happy", level="low", source="speech"), record(0, emotion="sad", level="high")])
+    assert list(frame["Emotion"]) == ["😢 Sad", "😊 Happy"]
+    assert list(frame["Risk level"]) == ["🔴 High", "🟢 Low"]
+    assert list(frame["Input"]) == ["Text", "Voice"]
+
+
+def test_history_frame_uses_safe_fallbacks_for_unknown_values():
+    frame = history_frame([record(emotion="Surprised", level="odd", source="fax", confidence="x", score=7)])
+    row = frame.iloc[0]
+    assert row["Emotion"].endswith("Surprised") and row["Risk level"].endswith("Not available")
+    assert row["Input"] == "Fax" and pd_isna(row["Confidence"]) and row["Risk score"] == 1.0
+
+
+def pd_isna(value) -> bool:
+    import pandas as pd
+
+    return bool(pd.isna(value))
+
+
+def test_dashboard_shows_the_history_table_with_the_mock_backend():
+    at = open_dashboard()
+    assert not at.exception and not at.error
+    frame = table(at)
+    assert list(frame.columns) == HISTORY_COLUMNS and len(frame) >= 20
+    assert any("newest first" in c.value for c in at.caption)
+    assert any("not stored" in c.value for c in at.caption)
+
+
+def test_date_filter_offers_7_30_and_90_days_and_defaults_to_30():
+    at = open_dashboard()
+    box = at.selectbox(key="dashboard_days")
+    assert list(box.options) == [f"{d} days" for d in DAY_CHOICES]
+    assert box.value == 30
+
+
+@pytest.mark.parametrize("choice", [7, 90])
+def test_date_filter_is_passed_to_both_backend_calls(monkeypatch, choice):
+    calls = []
+
+    def spy_history(user_id, days=30):
+        calls.append(("history", user_id, days))
+        return [record(0)]
+
+    def spy_summary(user_id, days=30):
+        calls.append(("summary", user_id, days))
+        return make_summary(1)
+
+    monkeypatch.setattr(services, "get_history", spy_history)
+    monkeypatch.setattr(services, "get_mood_summary", spy_summary)
+    at = open_dashboard("Sam")
+    calls.clear()
+    at.selectbox(key="dashboard_days").select(choice).run()
+    assert not at.exception
+    assert sorted(calls) == [("history", "sam", choice), ("summary", "sam", choice)]
+
+
+def test_shorter_filter_shows_fewer_rows_with_the_mock_backend():
+    at = open_dashboard()
+    long_rows = len(table(at))
+    at.selectbox(key="dashboard_days").select(7).run()
+    assert 0 < len(table(at)) < long_rows
+
+
+def test_history_with_one_record(monkeypatch):
+    patch_history(monkeypatch, [record(0)])
+    at = open_dashboard()
+    assert not at.exception and len(table(at)) == 1
+    assert any("1 message in the last 30 days" in c.value for c in at.caption)
+
+
+def test_history_with_thirty_days(monkeypatch):
+    patch_history(monkeypatch, [record(i) for i in range(30)])
+    at = open_dashboard()
+    assert not at.exception and len(table(at)) == 30
+    assert table(at)["When"].is_monotonic_decreasing
+
+
+def test_very_long_history_is_capped(monkeypatch):
+    patch_history(monkeypatch, [record(i % 60, hour=i % 24) for i in range(MAX_TABLE_ROWS + 50)])
+    at = open_dashboard()
+    assert not at.exception and len(table(at)) == MAX_TABLE_ROWS
+    assert any(f"newest {MAX_TABLE_ROWS} of {MAX_TABLE_ROWS + 50}" in c.value for c in at.caption)
+
+
+def test_empty_history_message_keeps_the_filter(monkeypatch):
+    patch_history(monkeypatch, [])
+    patch_summary(monkeypatch, MoodSummary(days_back(2), [0.2, 0.3], {"sad": 2}))
+    at = open_dashboard()
+    assert not at.exception and not at.error
+    assert any("No messages in the last 30 days" in i.value for i in at.info)
+    assert at.selectbox(key="dashboard_days") is not None and len(at.dataframe) == 0
+
+
+def test_history_error_is_friendly_and_the_charts_still_show(monkeypatch):
+    patch_history(monkeypatch, ServiceError("Your history is not available right now. Please try again later."))
+    patch_summary(monkeypatch, make_summary(3))
+    at = open_dashboard()
+    assert not at.exception
+    assert any("not available right now" in e.value for e in at.error)
+    assert len(trend_charts(at)) == 1 and len(at.dataframe) == 0
+
+
+def test_the_same_error_from_both_calls_is_shown_once(monkeypatch):
+    message = "Your history is not available right now. Please try again later."
+    patch_history(monkeypatch, ServiceError(message))
+    patch_summary(monkeypatch, ServiceError(message))
+    at = open_dashboard()
+    assert not at.exception
+    assert [e.value for e in at.error] == [message]
+    assert charts(at) == [] and len(at.dataframe) == 0
+
+
+def test_unexpected_history_error_does_not_crash(monkeypatch):
+    patch_history(monkeypatch, RuntimeError("boom"))
+    at = open_dashboard()
+    assert not at.exception
+    assert any("Something unexpected went wrong" in e.value for e in at.error)
