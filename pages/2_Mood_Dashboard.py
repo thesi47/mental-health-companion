@@ -11,13 +11,22 @@ from ui.charts import (
     summary_frame,
 )
 from ui.components import setup_page
-from ui.dashboard import DAY_CHOICES, DEFAULT_DAYS, NO_DATA_TEXT, call_service, history_table
+from ui.dashboard import (
+    DAY_CHOICES,
+    DEFAULT_DAYS,
+    NO_DATA_TEXT,
+    call_service,
+    delete_notice,
+    delete_panel,
+    history_table,
+)
 from ui.identity import identity_panel
 from ui.session import get_user_id, has_identity
 
 setup_page("Mood Dashboard")
 
 st.title("Mood Dashboard")
+delete_notice()  # FE-024: the result of "Delete my data", shown once
 identity_panel()  # FE-020: the dashboard shows the history of whoever is chosen here
 
 if not has_identity():
@@ -66,3 +75,6 @@ else:
     if history_error is None:
         st.subheader("History")
         history_table(records, days)
+
+# FE-024: always last, also when there is no data yet.
+delete_panel()

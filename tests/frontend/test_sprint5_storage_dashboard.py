@@ -750,3 +750,158 @@ def test_unexpected_history_error_does_not_crash(monkeypatch):
     at = open_dashboard()
     assert not at.exception
     assert any("Something unexpected went wrong" in e.value for e in at.error)
+
+
+# ------------------------------------------------------------------ FE-024 delete my data
+from ui.dashboard import DELETE_DONE_TEXT, DELETE_FAILED_TEXT  # noqa: E402
+
+
+def watch_delete(monkeypatch, result=True):
+    """Replace delete_user_data with a spy. `result` may be a value or an exception to raise."""
+    calls = []
+
+    def fake(user_id):
+        calls.append(user_id)
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+    monkeypatch.setattr(services, "delete_user_data", fake)
+    return calls
+
+
+def start_delete(at: AppTest) -> AppTest:
+    at.button(key="delete_start").click().run()
+    return at
+
+
+def confirm_delete(at: AppTest) -> AppTest:
+    at.checkbox(key="delete_confirm_check").check().run()
+    at.button(key="delete_confirm").click().run()
+    return at
+
+
+def test_the_delete_button_is_there_and_nothing_is_deleted_yet(monkeypatch):
+    calls = watch_delete(monkeypatch)
+    at = open_dashboard()
+    assert not at.exception
+    assert at.button(key="delete_start") is not None
+    assert [b.key for b in at.button if str(b.key).startswith("delete_confirm")] == []
+    assert calls == []
+
+
+def test_the_first_click_only_asks_for_confirmation(monkeypatch):
+    calls = watch_delete(monkeypatch)
+    at = start_delete(open_dashboard())
+    assert not at.exception
+    assert at.checkbox(key="delete_confirm_check").value is False
+    assert at.button(key="delete_confirm").disabled is True
+    assert calls == []
+    assert any("cannot be undone" in m.value for m in at.markdown)
+
+
+def test_cancel_closes_the_confirmation_without_deleting(monkeypatch):
+    calls = watch_delete(monkeypatch)
+    at = start_delete(open_dashboard())
+    at.button(key="delete_cancel").click().run()
+    assert not at.exception
+    assert [b.key for b in at.button if str(b.key).startswith("delete_confirm")] == []
+    assert at.session_state["user_id"] == "sam" and calls == []
+
+
+def test_ticking_the_box_enables_the_second_button(monkeypatch):
+    watch_delete(monkeypatch)
+    at = start_delete(open_dashboard())
+    at.checkbox(key="delete_confirm_check").check().run()
+    assert at.button(key="delete_confirm").disabled is False
+
+
+def test_confirmed_delete_calls_the_backend_once_and_clears_everything_local(monkeypatch):
+    calls = watch_delete(monkeypatch, True)
+    at = open_dashboard("Blue Fox")
+    at.session_state["messages"] = [{"role": "user", "text": "hi", "emotion": None}]
+    at.session_state["crisis_alert"] = CrisisResult(True, [], "Dummy crisis text.")
+    confirm_delete(start_delete(at))
+    assert not at.exception and not at.error
+    assert calls == ["blue fox"]
+    for key in ("user_id", "nickname", "messages", "crisis_alert", "confirm_delete", "delete_confirm_check"):
+        assert key not in at.session_state
+    assert any(DELETE_DONE_TEXT in s.value for s in at.success)
+    assert at.text_input(key="nickname_input").value == ""  # asks who you are again
+    assert any("Choose a nickname" in i.value for i in at.info)
+    at.run()
+    assert calls == ["blue fox"] and not at.success  # a plain rerun neither deletes again nor repeats the notice
+
+
+@pytest.mark.parametrize("result", [False, None, "yes", 1])
+def test_anything_but_true_is_never_reported_as_deleted(monkeypatch, result):
+    calls = watch_delete(monkeypatch, result)
+    at = open_dashboard()
+    at.session_state["messages"] = [{"role": "user", "text": "hi", "emotion": None}]
+    confirm_delete(start_delete(at))
+    assert not at.exception and calls == ["sam"]
+    assert not at.success
+    assert any(DELETE_FAILED_TEXT in e.value for e in at.error)
+    assert "deleted" not in " ".join(e.value for e in at.error).replace("could not be deleted", "")
+    assert at.session_state["user_id"] == "sam" and len(at.session_state["messages"]) == 1  # nothing was cleared
+
+
+def test_a_service_error_is_shown_and_nothing_is_cleared(monkeypatch):
+    watch_delete(monkeypatch, ServiceError("Your history is not available right now. Please try again later."))
+    at = confirm_delete(start_delete(open_dashboard()))
+    assert not at.exception and not at.success
+    assert any("not available right now" in e.value for e in at.error)
+    assert at.session_state["user_id"] == "sam"
+
+
+def test_an_unexpected_error_does_not_crash_and_clears_nothing(monkeypatch):
+    watch_delete(monkeypatch, RuntimeError("boom"))
+    at = confirm_delete(start_delete(open_dashboard()))
+    assert not at.exception and not at.success
+    assert any("Something unexpected went wrong" in e.value for e in at.error)
+    assert at.session_state["user_id"] == "sam"
+
+
+def test_after_a_real_delete_the_same_nickname_starts_empty():
+    at = open_dashboard("Sam")
+    assert len(table(at)) > 0 and len(emotion_charts(at)) == 1  # the mock gave this nickname demo history
+    confirm_delete(start_delete(at))
+    assert not at.exception and any(DELETE_DONE_TEXT in s.value for s in at.success)
+    pick_nickname(at, "Sam")
+    assert not at.exception
+    assert any("No data yet" in i.value for i in at.info)
+    assert len(at.dataframe) == 0 and charts(at) == []
+
+
+def test_an_anonymous_user_can_delete_too(monkeypatch):
+    calls = watch_delete(monkeypatch, True)
+    at = dashboard_page()
+    at.button(key="use_anonymous").click().run()
+    anon_id = at.session_state["user_id"]
+    confirm_delete(start_delete(at))
+    assert not at.exception and calls == [anon_id]
+    assert "user_id" not in at.session_state
+
+
+def test_delete_panel_is_there_even_without_data(monkeypatch):
+    patch_summary(monkeypatch, MoodSummary([], [], {}))
+    patch_history(monkeypatch, [])
+    at = open_dashboard()
+    assert any("No data yet" in i.value for i in at.info)
+    assert at.button(key="delete_start") is not None
+
+
+def test_delete_panel_is_there_when_loading_fails(monkeypatch):
+    patch_summary(monkeypatch, ServiceError("Your history is not available right now. Please try again later."))
+    patch_history(monkeypatch, ServiceError("Your history is not available right now. Please try again later."))
+    assert open_dashboard().button(key="delete_start") is not None
+
+
+def test_a_confirm_click_without_the_ticked_box_does_nothing(monkeypatch):
+    calls = watch_delete(monkeypatch, True)
+    at = start_delete(open_dashboard())
+    try:
+        at.button(key="delete_confirm").click().run()  # the button is disabled, so a real browser cannot do this
+    except Exception:
+        pass
+    assert calls == [] and at.session_state["user_id"] == "sam"

@@ -5,8 +5,9 @@ import pandas as pd
 import streamlit as st
 
 from src.schemas import ServiceError
-from ui.cards import DEFAULT_EMOJI, EMOTION_VIEW
+from ui.cards import DEFAULT_EMOJI, EMOTION_VIEW, error_box
 from ui.components import RISK_STYLE, RISK_UNKNOWN
+from ui.session import forget_identity
 
 log = logging.getLogger(__name__)
 
@@ -92,3 +93,62 @@ def history_table(records, days: int) -> None:
     else:
         st.caption(f"{total} message{'s' if total != 1 else ''} in the last {days} days, newest first.")
     st.caption(PRIVACY_NOTE)
+
+
+# --- Delete my data (FE-024) -----------------------------------------------------------
+DELETE_FAILED_TEXT = "Your data could not be deleted right now. Please try again in a moment."
+DELETE_DONE_TEXT = "Your saved data was deleted and the chat on this screen was cleared. Choose a nickname to start fresh."
+_DELETE_KEYS = ("confirm_delete", "delete_confirm_check")
+
+
+def _close_confirmation() -> None:
+    for key in _DELETE_KEYS:
+        st.session_state.pop(key, None)
+
+
+def _ask_to_delete() -> None:
+    st.session_state["confirm_delete"] = True
+
+
+def _delete_now() -> None:
+    """Callback of "Delete everything". Runs only after the box was ticked; says "deleted" only on True."""
+    from src.services import delete_user_data  # looked up at call time
+
+    if not st.session_state.get("delete_confirm_check"):
+        return  # never delete without the confirmation
+    user_id = st.session_state.get("user_id")
+    result, error = call_service(delete_user_data, user_id) if user_id else (None, DELETE_FAILED_TEXT)
+    _close_confirmation()
+    if error:
+        st.session_state["delete_result"] = {"status": "error", "message": error}
+    elif result is True:
+        forget_identity()  # nickname, chat history, crisis banner: nothing local is kept
+        st.session_state["nickname_input"] = ""
+        st.session_state["delete_result"] = {"status": "deleted"}
+    else:
+        st.session_state["delete_result"] = {"status": "error", "message": DELETE_FAILED_TEXT}
+
+
+def delete_notice() -> None:
+    """Show the outcome of the last delete once: a success line only when the backend said True."""
+    result = st.session_state.pop("delete_result", None)
+    if not result:
+        return
+    if result.get("status") == "deleted":
+        st.success(DELETE_DONE_TEXT)
+    else:
+        error_box(result.get("message") or DELETE_FAILED_TEXT)
+
+
+def delete_panel() -> None:
+    """"Delete my data" with a two-step confirmation (button, then a ticked box and a second button)."""
+    st.subheader("Delete my data")
+    st.caption("Removes everything saved for you (history and mood summary) and clears the chat on this screen.")
+    if not st.session_state.get("confirm_delete"):
+        st.button("Delete my data", key="delete_start", on_click=_ask_to_delete)
+        return
+    with st.container(border=True):
+        st.markdown("**This cannot be undone.**")
+        confirmed = st.checkbox("Yes, I want to delete all my saved data.", key="delete_confirm_check")
+        st.button("Delete everything", key="delete_confirm", type="primary", disabled=not confirmed, on_click=_delete_now)
+        st.button("Cancel", key="delete_cancel", on_click=_close_confirmation)
