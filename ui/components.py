@@ -202,3 +202,45 @@ def why_panel(risk) -> None:
         if score is not None:
             st.caption(f"Score: {score:.2f} on a scale from 0 to 1.")
         st.caption("This is an automatic estimate from your recent messages, not a diagnosis.")
+
+
+# --- Coping tips (FE-018) --------------------------------------------------------------
+MAX_TIPS = 5  # a reply with more tips than this stays readable on a narrow screen
+
+
+def _clean_tips(tips) -> list:
+    """Keep only non-empty text tips, in order, at most MAX_TIPS. Never raises."""
+    if isinstance(tips, str):
+        tips = [tips]
+    if not isinstance(tips, (list, tuple)):
+        return []
+    cleaned = []
+    for tip in tips:
+        text = "" if tip is None else str(tip).strip()
+        if text:
+            cleaned.append(text)
+    return cleaned[:MAX_TIPS]
+
+
+def tip_cards(tips, expanded: bool = True) -> None:
+    """Show the coping tips of a BotReply as small cards (FE-018).
+
+    The latest reply shows them open; older replies tuck them into an expander so a long
+    chat stays short. The text comes from the backend and is shown as sent ($ is escaped so
+    it is never read as a formula). Nothing is shown when there are no usable tips.
+    """
+    items = _clean_tips(tips)
+    if not items:
+        return
+
+    def draw() -> None:
+        for tip in items:
+            with st.container(border=True):
+                st.markdown("💡 " + tip.replace("$", "\\$"))
+
+    if expanded:
+        st.caption("Small things you could try")
+        draw()
+    else:
+        with st.expander("Tips from this reply"):
+            draw()
