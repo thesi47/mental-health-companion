@@ -13,7 +13,7 @@ except ImportError:  # pragma: no cover
 from ui.audio_input import SPEECH_HINT, render_voice_input, send_voice_message
 from ui.cards import emotion_card, error_box
 from ui.charts import waveform_chart
-from ui.components import crisis_banner, risk_badge, setup_page, why_panel
+from ui.components import crisis_banner, risk_badge, setup_page, tip_cards, why_panel
 from ui.demo import DEMO_NOTE, DEMO_SEQUENCES
 from ui.session import (
     add_bot_turn,
@@ -102,13 +102,18 @@ messages = get_messages()
 if not messages:
     st.info("Say hello to get started. Tell me how you're feeling in a sentence or two.")
 
-for m in messages:
+bot_positions = [i for i, item in enumerate(messages) if item["role"] != "user"]
+latest_bot = bot_positions[-1] if bot_positions else -1  # only the newest reply shows its tips open
+
+for position, m in enumerate(messages):
     with st.chat_message("user" if m["role"] == "user" else "assistant"):
         st.write(m["text"])
         if m.get("note"):
             st.caption(m["note"])
         if m.get("crisis") is not None:
             st.warning("Support options are shown at the top of this page.", icon="⚠️")
+        if m.get("tips"):
+            tip_cards(m["tips"], expanded=(position == latest_bot))  # FE-018
         if m.get("waveform") is not None:
             waveform_chart(m["waveform"])
         if m.get("emotion") is not None:
