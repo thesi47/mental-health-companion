@@ -203,3 +203,171 @@ def test_an_unknown_parked_reply_is_ignored(patch_backend):
     assert not at.exception
     assert not at.error
     assert "pending_quick" not in at.session_state
+
+
+# ------------------------------------------------------------------ FE-020 user identity
+import ui.session as session_module  # noqa: E402
+from ui.session import MAX_NICKNAME_LENGTH, clean_nickname  # noqa: E402
+
+DASHBOARD = str(ROOT / "pages" / "2_Mood_Dashboard.py")
+
+
+def dashboard_page() -> AppTest:
+    return AppTest.from_file(DASHBOARD, default_timeout=30).run()
+
+
+def pick_nickname(at: AppTest, name: str) -> AppTest:
+    at.text_input(key="nickname_input").set_value(name).run()
+    return at
+
+
+def nick_error(at: AppTest) -> str:
+    return " ".join(e.value for e in at.error)
+
+
+@pytest.mark.parametrize(
+    "raw, expected",
+    [
+        ("Sam", "Sam"),
+        ("  Blue   Fox  ", "Blue Fox"),
+        ("fox_2.0-x", "fox_2.0-x"),
+        ("A" * MAX_NICKNAME_LENGTH, "A" * MAX_NICKNAME_LENGTH),
+    ],
+)
+def test_clean_nickname_accepts_good_names(raw, expected):
+    assert clean_nickname(raw) == (expected, None)
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [None, "", "   ", "A" * (MAX_NICKNAME_LENGTH + 1), "x" * 10_000, "me@example.com", "<b>hi</b>", "a/b", "name; drop", "01234567", "call 0123 4567"],
+)
+def test_clean_nickname_rejects_bad_names_with_a_message(raw):
+    nickname, error = clean_nickname(raw)
+    assert nickname == "" and error
+
+
+def test_chat_page_shows_the_nickname_box_and_still_lets_you_chat():
+    at = chat_page()
+    assert not at.exception
+    assert at.text_input(key="nickname_input") is not None
+    assert {b.key for b in at.button} >= {"nickname_save", "use_anonymous"}
+    assert len(at.chat_input) == 1
+    assert not at.error
+
+
+def test_a_nickname_becomes_the_user_id_in_lower_case(monkeypatch):
+    seen = []
+
+    def spy(user_id, text=None, audio_path=None):
+        seen.append(user_id)
+        return fake_turn()
+
+    monkeypatch.setattr(services, "process_message", spy)
+    at = pick_nickname(chat_page(), "Blue Fox")
+    assert not at.exception
+    assert at.session_state["nickname"] == "Blue Fox" and at.session_state["user_id"] == "blue fox"
+    assert any("Blue Fox" in c.value for c in at.caption)
+    send(at, "hello")
+    assert seen == ["blue fox"]
+
+
+def test_same_nickname_in_another_case_is_the_same_person():
+    first = pick_nickname(chat_page(), "Sam")
+    second = pick_nickname(chat_page(), "SAM")
+    assert first.session_state["user_id"] == second.session_state["user_id"]
+
+
+@pytest.mark.parametrize("bad", ["   ", "x" * 5000, "me@example.com", "0123456789"])
+def test_bad_nickname_shows_a_friendly_error_and_changes_nothing(bad):
+    at = pick_nickname(chat_page(), bad)
+    assert not at.exception
+    assert nick_error(at)
+    assert "user_id" not in at.session_state and "nickname" not in at.session_state
+    assert len(at.chat_input) == 1  # the chat still works
+
+
+def test_very_long_nickname_error_names_the_limit():
+    at = pick_nickname(chat_page(), "y" * 400)
+    assert str(MAX_NICKNAME_LENGTH) in nick_error(at)
+
+
+def test_continue_anonymously_makes_an_anon_id():
+    at = chat_page()
+    at.button(key="use_anonymous").click().run()
+    assert not at.exception
+    assert at.session_state["user_id"].startswith("anon-") and "nickname" not in at.session_state
+    assert any("anonymous" in i.value.lower() for i in at.info)
+
+
+def test_a_message_without_a_choice_gets_an_anonymous_id_and_the_box_updates():
+    at = send(chat_page(), "hello")
+    assert at.session_state["user_id"].startswith("anon-")
+    assert any("temporary anonymous ID" in i.value for i in at.info)  # shown in the same run
+
+
+def test_switching_nickname_clears_the_chat_but_the_same_one_keeps_it():
+    at = pick_nickname(chat_page(), "Sam")
+    send(at, "I feel sad and lonely tonight.")
+    assert len(messages(at)) == 2
+    pick_nickname(at, "sam")  # same person, other spelling of case
+    assert len(messages(at)) == 2
+    pick_nickname(at, "Alex")
+    assert "messages" not in at.session_state or messages(at) == []
+
+
+def test_switching_nickname_removes_the_crisis_banner():
+    at = pick_nickname(chat_page(), "Sam")
+    send(at, "I feel hopeless and I want to end it all.")
+    assert 'class="crisis-banner"' in md(at)
+    pick_nickname(at, "Alex")
+    assert 'class="crisis-banner"' not in md(at)
+
+
+def test_start_over_keeps_the_nickname_and_clears_the_chat():
+    at = pick_nickname(chat_page(), "Sam")
+    send(at, "I feel sad and lonely tonight.")
+    next(b for b in at.button if b.key == "demo_reset").click().run()
+    assert not at.exception
+    assert at.session_state["nickname"] == "Sam" and at.session_state["user_id"] == "sam"
+    assert "messages" not in at.session_state or messages(at) == []
+
+
+def test_start_over_without_a_nickname_still_gives_a_new_anonymous_id():
+    at = send(chat_page(), "hello")
+    old = at.session_state["user_id"]
+    next(b for b in at.button if b.key == "demo_reset").click().run()
+    assert "user_id" not in at.session_state or at.session_state["user_id"] != old
+
+
+def test_required_identity_hides_the_chat_until_one_is_chosen(monkeypatch):
+    monkeypatch.setattr(session_module, "IDENTITY_REQUIRED", True)
+    at = chat_page()
+    assert not at.exception
+    assert len(at.chat_input) == 0 and at.text_input(key="nickname_input") is not None
+    pick_nickname(at, "Sam")
+    assert len(at.chat_input) == 1
+
+
+def test_dashboard_asks_for_an_identity_first():
+    at = dashboard_page()
+    assert not at.exception
+    assert any("Support tool, not a diagnosis" in str(m.value) for m in at.markdown)
+    assert at.text_input(key="nickname_input") is not None
+    assert any("Choose a nickname" in i.value for i in at.info)
+
+
+def test_dashboard_and_chat_share_the_same_identity():
+    at = dashboard_page()
+    pick_nickname(at, "Sam")
+    assert not at.exception
+    assert at.session_state["user_id"] == "sam"
+    assert any("Nickname: **Sam**" in c.value for c in at.caption)
+
+
+def test_typing_then_pressing_the_button_gives_no_error():
+    at = pick_nickname(chat_page(), "Sam")  # Enter / leaving the box saves it
+    at.button(key="nickname_save").click().run()  # a browser may then also deliver the button press
+    assert not at.exception
+    assert not at.error
+    assert at.session_state["user_id"] == "sam"

@@ -24,12 +24,15 @@ from ui.components import (
     why_panel,
 )
 from ui.demo import DEMO_NOTE, DEMO_SEQUENCES
+from ui.identity import identity_panel
 from ui.session import (
     add_bot_turn,
     add_message,
     get_crisis_alert,
     get_messages,
+    IDENTITY_REQUIRED,
     get_user_id,
+    has_identity,
     pop_quick_reply,
     queue_quick_reply,
     reset_chat,
@@ -40,6 +43,7 @@ log = logging.getLogger(__name__)
 
 setup_page("Chat")  # page config, theme (needed for the risk badge colors), logo, disclaimer
 st.title("Chat")
+identity_slot = st.container()  # filled after the message is processed, so it shows the current identity
 banner_slot = st.container()  # filled after the message is processed, so it is always above the chat
 
 
@@ -65,6 +69,11 @@ def send_text(text: str):
         return "Something unexpected went wrong. Please try again in a moment."
     return None
 
+
+if IDENTITY_REQUIRED and not has_identity():  # FE-020: the chat waits for a nickname or "continue anonymously"
+    with identity_slot:
+        identity_panel()
+    st.stop()
 
 queued_reply = pop_quick_reply()  # a quick reply tapped on the previous run (FE-019)
 text = st.chat_input("How are you feeling today?")
@@ -103,6 +112,10 @@ with st.expander("🎤 Send a voice message"):
             add_message("user", "🎤 Voice message", waveform=result.waveform)
             add_bot_turn(result.turn, note=SPEECH_HINT)
             note_crisis(result.turn)
+
+# FE-020: show who is chatting (filled here so it reflects a message sent in this run).
+with identity_slot:
+    identity_panel()
 
 # Decision (Sprint 4): once a crisis flag has been raised, the banner stays above the chat for the
 # rest of the session, however many normal messages follow. Each flagged turn also keeps a short
