@@ -62,7 +62,7 @@ Persistence across restarts, dashboard, delete-my-data.
 Set `MOCK_CHATBOT=false` (and keep the earlier switches false). Test every emotion in the label list and every risk level: check the reply is present, tips render, nothing looks diagnostic or harmful (report wording problems to the backend). Test a long conversation and a very short one.
 
 ## Status
-- [ ] FE-017 · [ ] FE-018 · [ ] FE-019 · [ ] Integration checklist (`process_message`, `get_reply`) ticked · [ ] Sprint review done · [ ] Retrospective written
+- [x] FE-017 · [x] FE-018 · [x] FE-019 · [ ] Integration checklist (`process_message`, `get_reply`) ticked · [ ] Sprint review done · [ ] Retrospective written
 
 ## Prompt starters for your AI assistant
 > "Read `docs/frontend/sprints/sprint-4.md` and `docs/shared/contract.md`. Keep the conversation in `st.session_state` via helpers in `ui/session.py`, render each turn in order with `st.chat_message`, show `reply.suggestions` as tip cards and `reply.follow_up` as a quick-reply button that sends its text through `process_message`. Don't modify the bot's text."
