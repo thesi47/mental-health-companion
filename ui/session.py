@@ -1,23 +1,108 @@
 """Session helpers: anonymous user id and chat history (frontend only)."""
+import re
 import uuid
 
 import streamlit as st
 
 
+# --- Identity (FE-020, decision 3) -----------------------------------------------------
+# The user types a nickname (or continues with a random anonymous id). The nickname, lower-cased,
+# is what we pass to the backend as user_id; the backend stores only an anonymous id derived from it.
+MAX_NICKNAME_LENGTH = 30
+# False: the identity box sits above the chat and a message without a choice gets an anonymous id.
+# True: the chat stays hidden until a nickname or "continue anonymously" is chosen.
+IDENTITY_REQUIRED = False
+
+ERR_NICKNAME_EMPTY = "Please type a nickname first."
+ERR_NICKNAME_LONG = f"Please use {MAX_NICKNAME_LENGTH} characters or fewer for your nickname."
+ERR_NICKNAME_CHARS = "Please use only letters, numbers, spaces, dots, dashes or underscores in your nickname."
+ERR_NICKNAME_PHONE = "A nickname should not look like a phone number. Please pick a made-up name instead."
+
+_NICKNAME_PATTERN = re.compile(r"[\w .\-]+")
+_CHAT_KEYS = ("messages", "crisis_alert", "pending_quick")
+
+
+def clean_nickname(raw):
+    """Check a typed nickname. Returns (nickname, None) or ("", friendly error message).
+
+    Extra spaces are squeezed. Only letters, numbers, spaces, dots, dashes and underscores are
+    allowed, at most MAX_NICKNAME_LENGTH characters, and nothing that looks like a phone number.
+    """
+    text = " ".join(str(raw if raw is not None else "").split())
+    if not text:
+        return "", ERR_NICKNAME_EMPTY
+    if len(text) > MAX_NICKNAME_LENGTH:
+        return "", ERR_NICKNAME_LONG
+    if not _NICKNAME_PATTERN.fullmatch(text):
+        return "", ERR_NICKNAME_CHARS
+    if sum(ch.isdigit() for ch in text) >= 7:
+        return "", ERR_NICKNAME_PHONE
+    return text, None
+
+
+def _clear_chat() -> None:
+    for key in _CHAT_KEYS:
+        st.session_state.pop(key, None)
+
+
+def has_identity() -> bool:
+    """True once a nickname was chosen, "continue anonymously" was used, or a message was sent."""
+    return "user_id" in st.session_state
+
+
+def get_nickname():
+    """The nickname as typed (for display), or None."""
+    return st.session_state.get("nickname")
+
+
+def is_anonymous() -> bool:
+    return has_identity() and get_nickname() is None
+
+
+def set_nickname(raw):
+    """Use a nickname. Returns None on success, or a friendly error message (nothing changes).
+
+    Switching to a different person clears the on-screen chat, so two histories never mix.
+    """
+    nickname, error = clean_nickname(raw)
+    if error:
+        return error
+    user_id = nickname.casefold()
+    if st.session_state.get("user_id") != user_id:
+        _clear_chat()
+    st.session_state["nickname"] = nickname
+    st.session_state["user_id"] = user_id
+    return None
+
+
+def use_anonymous() -> None:
+    """Continue with a fresh random anonymous id (the on-screen chat is cleared)."""
+    _clear_chat()
+    st.session_state.pop("nickname", None)
+    st.session_state["user_id"] = "anon-" + uuid.uuid4().hex[:12]
+
+
+def forget_identity() -> None:
+    """Forget who this is and everything on screen (used after "Delete my data")."""
+    for key in ("user_id", "nickname", "identity_error", *_CHAT_KEYS):
+        st.session_state.pop(key, None)
+
+
 def get_user_id() -> str:
-    """Anonymous random id, created once per browser session (nicknames come in Sprint 5)."""
+    """The id to pass to the backend: the nickname, or an anonymous random id made on first use."""
     if "user_id" not in st.session_state:
         st.session_state["user_id"] = "anon-" + uuid.uuid4().hex[:12]
     return st.session_state["user_id"]
 
 
 def reset_chat() -> None:
-    """Forget this chat and start a fresh anonymous session (used by demo mode).
+    """Forget this chat (used by demo mode).
 
-    A new anonymous id means the backend's risk history starts empty too.
-    Sprint 5 note: when nicknames exist, keep the nickname here and only clear the messages.
+    With a nickname the identity stays and only the messages go. Without one, a fresh anonymous
+    id is used, so the backend's risk history starts empty too.
     """
-    for key in ("messages", "user_id", "crisis_alert"):
+    keys = _CHAT_KEYS if get_nickname() else ("user_id", *_CHAT_KEYS)
+    for key in keys:
         st.session_state.pop(key, None)
 
 
