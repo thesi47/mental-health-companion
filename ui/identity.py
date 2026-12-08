@@ -15,7 +15,8 @@ from ui.session import (
 
 NICKNAME_HELP = (
     "Use a made-up name, not your real name or phone number. "
-    "Type the same nickname next time to see your history again."
+    "Type the same nickname next time to see your history again. "
+    "Anyone who types the same nickname can see this history, so pick one that is hard to guess."
 )
 
 
