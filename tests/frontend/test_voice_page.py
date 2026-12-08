@@ -24,7 +24,7 @@ def test_voice_message_appears_in_history(monkeypatch):
     at = AppTest.from_file(PAGE, default_timeout=30).run()
     at.button(key="send_voice").click().run()
     assert not at.exception
-    text = " ".join(m.value for m in at.markdown)
+    text = " ".join([m.value for m in at.markdown] + [c.value for c in at.caption])
     assert "Voice message" in text and "rough hint" in text and "sad" in text.lower()
 
 
