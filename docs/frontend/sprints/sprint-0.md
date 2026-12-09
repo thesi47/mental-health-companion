@@ -40,7 +40,7 @@ Be able to open the app on both laptops, see every page in the menu with the dis
 
 ## Tasks (from the tracker)
 - [x] **FT-001** Clone repo, run a hello Streamlit page — `frontend/hello-app`
-- [ ] **FT-002** Sketch wireframes of all pages — `docs/wireframes`
+- [x] **FT-002** Sketch wireframes of all pages — `docs/wireframes`
 - [x] **FT-003** Create `app.py` navigation and empty pages — `frontend/skeleton`
 - [x] **FT-004** Theme, logo and `style.css` — `frontend/theme`
 - [x] **FT-005** Disclaimer component — `frontend/disclaimer`
@@ -74,7 +74,7 @@ Branches `frontend/FE-001-skeleton`, `frontend/FE-003-theme`, etc. Backend tags 
 Python basics (cs50.harvard.edu/python) · Git (learngitbranching.js.org) · Streamlit docs (docs.streamlit.io) · Wireframing (figma.com, free plan).
 
 ## Status
-- [x] FE-001 · [ ] FE-002 · [x] FE-003 · [x] FE-004 · [x] Contract approved · [ ] Sprint review done · [ ] Retrospective written
+- [x] FE-001 · [x] FE-002 · [x] FE-003 · [x] FE-004 · [x] Contract approved · [ ] Sprint review done · [ ] Retrospective written
 
 ## Prompt starters for your AI assistant
 > "Read `docs/frontend/sprints/sprint-0.md` and `docs/shared/contract.md`. Create `app.py` with Streamlit multipage navigation and four empty pages in `pages/`, each showing a reusable `disclaimer()` from `ui/components.py`. Follow the golden rules; do not import anything from `src` yet."
