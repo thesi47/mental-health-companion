@@ -66,7 +66,7 @@ Nothing has been built yet (all items are Backlog in the guide). Tick a box only
 
 ### Sprint 0 — Foundation → `v0.0` · [sprint file](sprints/sprint-0.md)
 - [x] FE-001 Streamlit skeleton (Must, S)
-- [ ] FE-002 Wireframes (Must, S)
+- [x] FE-002 Wireframes (Must, S)
 - [x] FE-003 Theme and assets (Should, S)
 - [x] FE-004 Disclaimer banner (Must, S)
 - [x] Contract reviewed and approved
@@ -106,7 +106,7 @@ Nothing has been built yet (all items are Backlog in the guide). Tick a box only
 - [ ] FE-026 Screenshots and demo video (Must, S)
 - [ ] Later: FE-027 Dark mode (Could, S) — only if time remains
 
-**Progress: 24 of 26 planned features done** (FE-001…FE-026; FE-027 is "Later").
+**Progress: 25 of 26 planned features done** (FE-001…FE-026; FE-027 is "Later").
 Priority: Must = project fails without it · Should = important · Could = nice to have. Size: S ≈ half a day, M = 1–2 days, L = 3+ days.
 
 ## Working with an AI assistant
