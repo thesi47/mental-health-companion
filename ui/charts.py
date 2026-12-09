@@ -165,7 +165,8 @@ def emotion_distribution_chart(summary) -> bool:
         y=alt.Y("label:N", sort=order, title=None, axis=alt.Axis(labelLimit=180)),
         x=alt.X("count:Q", title="Check-ins", scale=alt.Scale(domain=[0, top]), axis=alt.Axis(tickMinStep=1, format="d")),
     )
-    bars = base.mark_bar().encode(
+    # A light outline keeps dark bars (Sad, Angry) visible on a dark page; the labels still carry the meaning.
+    bars = base.mark_bar(stroke=_GUIDE_GREY, strokeWidth=1).encode(
         color=alt.Color("color:N", scale=None, legend=None),
         tooltip=[
             alt.Tooltip("label:N", title="Emotion"),
@@ -177,3 +178,49 @@ def emotion_distribution_chart(summary) -> bool:
     description = "Bar chart of how often each emotion was recorded. " + (distribution_text(summary) or "")
     st.altair_chart(chart, width="stretch", alt=description)
     return True
+
+
+# --- Confusion matrix (Model Results page) ----------------------------------------------
+def confusion_frame(cm) -> pd.DataFrame:
+    """Confusion matrix (rows = true emotion, columns = predicted) -> DataFrame(true, predicted, count).
+
+    Cells that are not numbers are skipped. Returns an empty frame for anything unusable.
+    """
+    columns = ["true", "predicted", "count"]
+    try:
+        long = cm.reset_index().rename(columns={cm.index.name or "index": "true"}).melt(
+            id_vars="true", var_name="predicted", value_name="count"
+        )
+    except (AttributeError, KeyError, ValueError, TypeError):
+        return pd.DataFrame(columns=columns)
+    long["count"] = pd.to_numeric(long["count"], errors="coerce")
+    return long.dropna(subset=["count"]).reset_index(drop=True)[columns]
+
+
+def confusion_chart(cm):
+    """A heat map with the number printed in every cell, or None when there is nothing to draw.
+
+    The number is white on dark cells and black on light ones, so it is readable everywhere
+    (the plain default printed black numbers on the darkest blue cells).
+    """
+    frame = confusion_frame(cm)
+    if frame.empty:
+        return None
+    middle = float(frame["count"].max()) / 2
+    base = alt.Chart(frame).encode(
+        x=alt.X("predicted:N", title="Predicted"),
+        y=alt.Y("true:N", title="True"),
+    )
+    heat = base.mark_rect().encode(
+        color=alt.Color("count:Q", scale=alt.Scale(scheme="blues"), legend=None),
+        tooltip=[
+            alt.Tooltip("true:N", title="True"),
+            alt.Tooltip("predicted:N", title="Predicted"),
+            alt.Tooltip("count:Q", title="Count"),
+        ],
+    )
+    numbers = base.mark_text().encode(
+        text="count:Q",
+        color=alt.condition(alt.datum.count > middle, alt.value("white"), alt.value("black")),
+    )
+    return heat + numbers

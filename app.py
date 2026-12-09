@@ -16,5 +16,3 @@ st.page_link("pages/1_Chat.py", label="Chat: tell us how you are feeling")
 st.page_link("pages/2_Mood_Dashboard.py", label="Mood dashboard: see how your mood changes over time")
 st.page_link("pages/3_Resources.py", label="Resources: where to find help")
 st.page_link("pages/4_Model_Results.py", label="Model results: how well the analysis works")
-
-st.caption("Sprint 0 skeleton: pages are placeholders until their sprint.")
