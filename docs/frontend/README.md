@@ -102,11 +102,11 @@ Nothing has been built yet (all items are Backlog in the guide). Tick a box only
 - [x] FE-024 Delete my data (Must, S)
 
 ### Sprint 6 — Integration and polish → `v1.0` · Defense 3 · [sprint file](sprints/sprint-6.md)
-- [ ] FE-025 UI polish and accessibility (Should, M)
+- [x] FE-025 UI polish and accessibility (Should, M)
 - [ ] FE-026 Screenshots and demo video (Must, S)
 - [ ] Later: FE-027 Dark mode (Could, S) — only if time remains
 
-**Progress: 23 of 26 planned features done** (FE-001…FE-026; FE-027 is "Later").
+**Progress: 24 of 26 planned features done** (FE-001…FE-026; FE-027 is "Later").
 Priority: Must = project fails without it · Should = important · Could = nice to have. Size: S ≈ half a day, M = 1–2 days, L = 3+ days.
 
 ## Working with an AI assistant

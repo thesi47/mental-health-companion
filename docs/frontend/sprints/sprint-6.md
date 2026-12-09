@@ -57,7 +57,7 @@ After the sprint review the backend tags `v1.0`. Retrospective in Part C4 of the
 Streamlit app gallery (streamlit.io/gallery) for polish ideas.
 
 ## Status
-- [ ] FE-025 · [ ] FE-026 · [ ] Error-state review · [ ] Frontend README finished · [ ] Report chapters written · [ ] Fresh-clone test passed · [ ] Backup recording saved · [ ] Integration checklist all ticked · [ ] `v1.0` tagged · [ ] Retrospective written
+- [x] FE-025 · [ ] FE-026 · [ ] Error-state review · [ ] Frontend README finished · [ ] Report chapters written · [ ] Fresh-clone test passed · [ ] Backup recording saved · [ ] Integration checklist all ticked · [ ] `v1.0` tagged · [ ] Retrospective written
 
 ## Prompt starters for your AI assistant
 > "Read `docs/frontend/sprints/sprint-6.md`. Audit every file in `pages/` and `ui/` against the polish checklist: contrast, narrow window, large fonts, friendly error states, disclaimer on every page. List the problems first, then fix them in small commits. Don't touch `src/`."
