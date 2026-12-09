@@ -2,10 +2,11 @@
 import altair as alt
 import streamlit as st
 
-from ui.components import disclaimer
+from ui.charts import confusion_chart
+from ui.components import setup_page
 from ui.results import load_confusions, load_model_table
 
-disclaimer()
+setup_page("Model Results")  # page title, theme, logo and the disclaimer, like every other page
 st.title("Model Results")
 st.caption("How well the emotion models perform on held-out test data.")
 
@@ -17,7 +18,7 @@ for title, filename in [("Text emotion models", "text_models.csv"),
         continue
     shown_any = True
     st.subheader(title)
-    st.dataframe(df, use_container_width=True, hide_index=True)
+    st.dataframe(df, width="stretch", hide_index=True)
     long = df.melt(id_vars="model", value_vars=["accuracy", "macro_f1"],
                    var_name="metric", value_name="score")
     chart = (alt.Chart(long).mark_bar().encode(
@@ -27,7 +28,7 @@ for title, filename in [("Text emotion models", "text_models.csv"),
         color=alt.Color("metric:N", title="Metric"),
         tooltip=["model", "metric", alt.Tooltip("score:Q", format=".3f")],
     ))
-    st.altair_chart(chart, use_container_width=True)
+    st.altair_chart(chart, width="stretch", alt=f"Bar chart of accuracy and macro F1 for each {title.lower()[:-1]}.")
 
 confusions = load_confusions()
 if confusions:
@@ -36,15 +37,11 @@ if confusions:
     st.caption("Rows = true emotion, columns = predicted emotion.")
     for model, cm in confusions.items():
         st.markdown(f"**{model}**")
-        long = (cm.reset_index().rename(columns={cm.index.name or "index": "true"})
-                .melt(id_vars="true", var_name="predicted", value_name="count"))
-        base = alt.Chart(long).encode(
-            x=alt.X("predicted:N", title="Predicted"),
-            y=alt.Y("true:N", title="True"))
-        heat = base.mark_rect().encode(
-            color=alt.Color("count:Q", scale=alt.Scale(scheme="blues"), legend=None))
-        text = base.mark_text().encode(text="count:Q")
-        st.altair_chart(heat + text, use_container_width=True)
+        chart = confusion_chart(cm)
+        if chart is None:
+            st.info("This matrix could not be drawn.")
+            continue
+        st.altair_chart(chart, width="stretch", alt=f"Confusion matrix of the {model} model.")
 
 if not shown_any:
     st.info("Results are not available yet. They will appear here once the backend "
