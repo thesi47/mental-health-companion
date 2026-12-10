@@ -35,7 +35,21 @@ cp .env.example .env               # Windows: copy .env.example .env
 streamlit run app.py
 ```
 
-Leave all `MOCK_*` = `true`. You do **not** need TensorFlow, Transformers or Librosa on your laptop until integration day.
+On Windows (PowerShell) the same steps are (the team uses Python 3.12 and a virtual environment called `.venv312`; any name works):
+
+```powershell
+git clone <repository-url>
+cd mental-health-companion
+python -m venv .venv312
+.\.venv312\Scripts\Activate.ps1      # if PowerShell refuses: Set-ExecutionPolicy -Scope Process Bypass
+pip install -r requirements.txt
+copy .env.example .env
+streamlit run app.py
+```
+
+The code needs a recent Streamlit (it uses `width="stretch"`). `requirements.txt` does not pin a version yet: check yours with `pip show streamlit` and agree a minimum with the backend developer before the final demo.
+
+Leave all `MOCK_*` = `true`. You do **not** need TensorFlow, Transformers or Librosa on your laptop until integration day. For the final demo all switches are `false` on both laptops (see the fresh-clone checklist below).
 
 **To test a real backend feature (integration day):** the backend developer tells you it is merged → download the model files from the link in `models/README.md` into the listed folder → install any extra libraries they list (they are commented in `requirements.txt`) → set the matching switch to `false` in **your local** `.env` (not committed, so no conflicts):
 
@@ -47,7 +61,7 @@ Leave all `MOCK_*` = `true`. You do **not** need TensorFlow, Transformers or Lib
 | `MOCK_CHATBOT` | Replies and tips | 4 |
 | `MOCK_DB` | History, dashboard, delete | 5 |
 
-> **Right now:** `app.py` does not exist yet. Your first task is FE-001. `src/services.py` (mock) comes from the backend's BE-004; until it is merged, build layout and navigation without service calls.
+> **Right now:** FE-001 to FE-025 are built and merged. FE-026 (screenshots and the 2-minute backup video) has its screenshots; the video is still to be recorded. See [Status](#status--what-is-finished-and-what-is-left).
 
 ## Contract cheat sheet
 
@@ -60,9 +74,80 @@ from src.schemas import EmotionResult, RiskResult, CrisisResult, BotReply, ChatT
 
 The Chat page calls **`process_message(user_id, text=..., audio_path=...)`** once per message and gets a `ChatTurn` (`emotion`, `risk`, `crisis`, `reply`, `timestamp`). Full tables: [docs/shared/contract.md](../shared/contract.md).
 
+## The pages
+
+| Page | File | What the user can do |
+|------|------|----------------------|
+| Home | `app.py` | Read what the app is and open any page |
+| Chat | `pages/1_Chat.py` | Choose a nickname (or stay anonymous), write or record a message, see the reply with coping tips, the emotion card, the risk badge with "Why this score?", the crisis banner when needed, and tap a quick reply. Demo mode is in the sidebar |
+| Mood Dashboard | `pages/2_Mood_Dashboard.py` | Pick 7, 30 or 90 days; see the mood trend, the emotion bars and the history table; delete all saved data (two steps) |
+| Resources | `pages/3_Resources.py` | Verified helplines and short calming exercises |
+| Model Results | `pages/4_Model_Results.py` | Metrics tables, bar chart and confusion matrices read from `docs/results/` |
+
+## Frontend code map (`ui/`)
+
+| File | Purpose |
+|------|---------|
+| `components.py` | Page setup (theme, logo, disclaimer), risk badge, crisis banner, "Why this score?", tip cards, quick replies |
+| `cards.py` | Emotion card and the friendly error box |
+| `charts.py` | Waveform, mood trend, emotion bars, confusion matrix |
+| `session.py` | Nickname rules, anonymous id, chat history in `st.session_state` |
+| `identity.py` | The nickname box |
+| `dashboard.py` | Dashboard helpers: safe service calls, history table, "Delete my data" |
+| `audio_input.py` | Voice upload and recording, checks, temporary file hand-off |
+| `helplines.py`, `coping_guides.py` | Read the verified helplines file (read-only); calming exercises text |
+| `results.py` | Load the model result files without ever crashing |
+| `demo.py` | Dummy sample messages for demo mode |
+
+## Run the tests
+
+```bash
+python -m pytest tests/frontend -q
+```
+
+The tests drive the real pages with Streamlit's `AppTest`, using the mock backend or patched services with dummy data. They need no models and no database. Run them before every pull request.
+
+## Safety and privacy decisions (frontend side)
+
+- The disclaimer is on every page (`setup_page`). Risk is always shown as a word, a color and a trend word, never color alone.
+- The crisis banner sits above the chat. Once raised it stays for the rest of the session; the flagged reply also keeps a short text marker. "Start over" in demo mode clears both.
+- The bot's reply text is shown exactly as the backend sent it. Only a blank reply is replaced by a short neutral line.
+- Quick replies are a fixed list of gentle sentences (`QUICK_REPLIES`); only those can be sent this way, and none is offered after a crisis flag.
+- Only the emotion, confidence, risk and kind of input of each message are saved. Messages and voice recordings are not stored; a temporary recording is deleted after analysis.
+- A nickname is a made-up name (up to 30 characters, no phone-like numbers). It is **not a password**: anyone who types the same nickname sees the same history, and the nickname box says so.
+- "Delete my data" asks twice and only says "deleted" when the backend confirms it.
+- Helplines come only from `config/helplines.json`, which both developers verify. No number is written in the code.
+
+## Known limits and open questions (Sprint 6)
+
+- Voice messages are checked for emotion only. The crisis phrase check reads typed text, and the app says so on the voice box.
+- On a long chat the crisis banner (at the top) can be out of sight after a flagged message. Open question for the team: also show it inside the flagged reply.
+- The home page appears as "app" in the sidebar, because Streamlit names it after `app.py`.
+- `requirements.txt` does not pin Streamlit (see "How to run the project").
+- Testing with the real backend (`MOCK_CHATBOT=false`, `MOCK_DB=false`) is done together with the backend developer on integration day. Record the result in the sprint files, not here.
+
+## Demo and screenshots
+
+- **Demo mode** (Chat page, sidebar) sends three dummy sequences: risk rises, risk falls, and one crisis phrase. Use "Start over" between runs.
+- **Backup demo script** (about 2 minutes): [demo-script.md](demo-script.md). **Fresh-clone test** on a second machine: [fresh-clone-checklist.md](fresh-clone-checklist.md).
+- **Screenshots** (dummy nickname "DemoFox", dummy messages only) are in `docs/screenshots/`:
+
+| File | Shows |
+|------|-------|
+| `01-home.png` | Home page |
+| `02-chat-reply.png` | Chat: reply, tips, emotion card, risk badge |
+| `03-chat-crisis-banner.png` | Chat: crisis banner |
+| `04-dashboard.png` | Mood Dashboard |
+| `05-delete-confirmation.png`, `06-delete-done.png` | Delete my data: confirmation and result |
+| `07-resources.png` | Resources page |
+| `08-model-results.png` | Model Results page |
+| `09` to `12` | Narrow (400 px) views: dark chat, dark dashboard, light crisis banner, dark resources |
+
+- **Backup recording**: the link will be added here after the 2-minute video is recorded and saved outside git (FE-026).
+
 ## Status — what is finished and what is left
 
-Nothing has been built yet (all items are Backlog in the guide). Tick a box only when the feature meets the **Definition of Done** below, and update the sprint file and the guide's tracker at the same time.
+Tick a box only when the feature meets the **Definition of Done** below, and update the sprint file and the guide's tracker at the same time.
 
 ### Sprint 0 — Foundation → `v0.0` · [sprint file](sprints/sprint-0.md)
 - [x] FE-001 Streamlit skeleton (Must, S)
