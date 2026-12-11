@@ -107,6 +107,32 @@ def _escalate(risk: RiskResult) -> RiskResult:
     return RiskResult(max(risk.score, settings.RISK_HIGH_THRESHOLD), "high", risk.trend, reasons)
 
 
+def _transcribe(path: Path) -> str:
+    """Words spoken in the recording, or "" when none were heard or transcription is not
+    available. A failure here never blocks the voice message: it falls back to the speech
+    model alone, as before."""
+    try:
+        if settings.MOCK_TRANSCRIBE:
+            return mock_data.transcript_for_audio(str(path)).strip()
+        return _real("src.speech_emotion.transcribe", "transcribe_audio")(str(path)).strip()
+    except ServiceError:
+        return ""
+
+
+def _fuse_with_transcript(speech: EmotionResult, transcript: str) -> EmotionResult:
+    """Combine the speech result with the text model's reading of the transcript, when it is
+    long enough to read; otherwise (or if the text model is not available) keep the speech result."""
+    from src.speech_emotion import fusion  # light module: no heavy libraries
+
+    if not fusion.usable_for_emotion(transcript):
+        return speech
+    try:
+        text_emotion = analyze_text(transcript)
+    except ServiceError:
+        return speech
+    return fusion.fuse(speech, text_emotion)
+
+
 def _save_turn(user_id: str, turn: ChatTurn) -> None:
     """Keep only emotion, confidence, risk and source (never the raw text or audio)."""
     if settings.MOCK_DB:
@@ -153,9 +179,15 @@ def _process_message(user_id: str, text: str | None, audio_path: str | None) -> 
         risk = calculate_risk(user_id, emotion)
         crisis = check_crisis(text)
     else:
+        path = _check_audio(audio_path)
+        transcript = _transcribe(path)  # before analyze_audio deletes the recording
         emotion = analyze_audio(audio_path)
+        if transcript:
+            emotion = _fuse_with_transcript(emotion, transcript)
         risk = calculate_risk(user_id, emotion)
-        crisis = CrisisResult(False, [], "")  # no text, nothing to scan for phrases
+        # What was said is scanned for crisis phrases like a typed message. The transcript is
+        # used here and dropped: it is never stored, returned or logged.
+        crisis = check_crisis(transcript) if transcript else CrisisResult(False, [], "")
     if crisis.is_crisis:
         risk = _escalate(risk)
     if crisis.is_crisis and not settings.MOCK_CHATBOT:

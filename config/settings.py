@@ -80,11 +80,15 @@ MOCK_SPEECH: bool = _get_bool("MOCK_SPEECH", True)    # analyze_audio, preview  
 MOCK_RISK: bool = _get_bool("MOCK_RISK", True)        # calculate_risk, crisis  (Sprint 3)
 MOCK_CHATBOT: bool = _get_bool("MOCK_CHATBOT", True)  # get_reply               (Sprint 4)
 MOCK_DB: bool = _get_bool("MOCK_DB", True)            # history, summary, delete (Sprint 5)
+MOCK_TRANSCRIBE: bool = _get_bool("MOCK_TRANSCRIBE", True)  # speech-to-text for voice messages (Sprint 7)
 
 # --- Audio limits (decision 4) ----------------------------------------------------
 ALLOWED_AUDIO_FORMATS: tuple[str, ...] = _get_list("ALLOWED_AUDIO_FORMATS", ("wav", "mp3"))
 MAX_AUDIO_SECONDS: int = _get_int("MAX_AUDIO_SECONDS", 30)
 USER_AUDIO_DIR: Path = _get_path("USER_AUDIO_DIR", "data/user_audio")
+
+# --- Transcription (faster-whisper): a model size name or the folder name under models/whisper ---
+WHISPER_MODEL: str = os.environ.get("WHISPER_MODEL", "").strip() or "base"
 
 # --- Paths -------------------------------------------------------------------------
 MODELS_DIR: Path = _get_path("MODELS_DIR", "models")
