@@ -223,7 +223,10 @@ def test_calm_moments_stay_quiet_every_third_check_in():
     assert follow("sad", level="low", turn=2) != ""  # heavy feelings are never ignored
 
 
-def test_get_reply_uses_the_history_for_the_follow_up():
+def test_get_reply_uses_the_history_for_the_follow_up(monkeypatch):
+    # get_reply reads the real clock, so the records must be recent for the real "now"
+    # (a fixed date would stop working once it is more than HISTORY_DAYS days old).
+    monkeypatch.setitem(globals(), "NOW", datetime.now())
     for _ in range(2):
         add("test-user", "sad", hours_ago=0.2)
     assert rg.get_reply("test-user", emo("sad"), risk()).follow_up == rg.FOLLOW_UP_CHECK_IN
