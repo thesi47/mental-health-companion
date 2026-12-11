@@ -97,6 +97,10 @@ def test_integration_main_restores_switches_and_reports_errors(check, db, monkey
     monkeypatch.setattr(settings, "DB_BACKEND", "mysql")
     monkeypatch.setattr(settings, "DB_HOST", "127.0.0.1")
     monkeypatch.setattr(settings, "DB_PORT", 1)
+    monkeypatch.setattr(settings, "DB_USER", "nobody")
+    monkeypatch.setattr(settings, "DB_PASSWORD", "sentinel-password-123")
     assert check.main() == 1
     assert settings.MOCK_DB is True
-    assert "could not use the database" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "could not use the database" in out
+    assert "reason:" in out and "sentinel-password-123" not in out

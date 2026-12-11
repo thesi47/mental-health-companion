@@ -10,7 +10,9 @@
 #
 #     python notebooks/08_db_integration_check.py
 #
-# Before the first run: create an empty MySQL database and a user with limited rights, put
+# Before the first run: create an empty MySQL database and a user with limited rights
+# (SELECT, INSERT, UPDATE, DELETE, CREATE and REFERENCES: MySQL needs REFERENCES for the foreign
+# keys), put
 # `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` in your local `.env` (see
 # `.env.example`), and install the driver once with `pip install pymysql`. The tables are created
 # automatically. To try without MySQL, set `DB_BACKEND=sqlite` in `.env`.
@@ -137,6 +139,8 @@ def main() -> int:
             results = run_checks(services, settings, connection, crud, privacy, db_backup)
         except ServiceError as exc:
             print(f"FAIL  could not use the database: {exc}")
+            if exc.__cause__ is not None:  # the real reason (the driver's message holds no password)
+                print(f"      reason: {type(exc.__cause__).__name__}: {exc.__cause__}")
             print("Check DB_BACKEND, DB_HOST, DB_PORT, DB_USER, DB_PASSWORD and DB_NAME in your .env, that MySQL is running,")
             print("and that the driver is installed (pip install pymysql).")
             return 1
