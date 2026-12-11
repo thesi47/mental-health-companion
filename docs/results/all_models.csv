@@ -1,0 +1,5 @@
+task,model,accuracy,macro_f1,dataset,split,test_examples,date,model_link,notes
+text,tfidf_logreg,0.7478,0.6713,goemotions,GoEmotions official test split,3037,2026-11-07,,baseline; TF-IDF 1-2 grams with class-weighted Logistic Regression
+text,distilbert,0.7833,0.7314,goemotions,GoEmotions official test split,3037,2026-11-08,,"distilbert-base-uncased, 3 epochs, trained on Colab"
+speech,speech_cnn,0.4778,0.4646,ravdess+tess+crema_d,speaker-independent test split (15% of speakers),1354,2026-11-27,,"round 1, no augmentation; acted speech, not real microphone audio"
+speech,speech_cnn_augmented,0.5377,0.5117,ravdess+tess+crema_d,speaker-independent test split (15% of speakers),1354,2026-11-27,,"round 2, augmentation; the model used by the app; acted speech"
