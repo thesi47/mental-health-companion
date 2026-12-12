@@ -20,5 +20,5 @@ def _mock_switches_on(monkeypatch):
     """
     from config import settings
 
-    for name in ("MOCK_TEXT", "MOCK_SPEECH", "MOCK_RISK", "MOCK_CHATBOT", "MOCK_DB"):
+    for name in ("MOCK_TEXT", "MOCK_SPEECH", "MOCK_RISK", "MOCK_CHATBOT", "MOCK_DB", "MOCK_TRANSCRIBE"):
         monkeypatch.setattr(settings, name, True)

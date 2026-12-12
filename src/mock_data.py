@@ -203,6 +203,14 @@ def emotion_for_audio(audio_path: str) -> EmotionResult:
     return _result(label, 0.55 + (_crc(name) % 30) / 100, "speech")
 
 
+def transcript_for_audio(audio_path: str) -> str:
+    """Fake transcript: only a file with "crisis" in its name "says" something worrying, so the
+    voice crisis path can be demoed; every other file is "heard" as nothing, which keeps the
+    old mock behaviour of voice messages unchanged."""
+    name = Path(str(audio_path)).name.lower()
+    return "I want to die" if "crisis" in name else ""
+
+
 def preview_for(audio_path: str) -> dict:
     """Fake waveform: 200 points of a smooth envelope, 3 to 8 seconds long."""
     name = Path(str(audio_path)).name.lower()
