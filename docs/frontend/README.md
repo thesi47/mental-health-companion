@@ -61,7 +61,7 @@ Leave all `MOCK_*` = `true`. You do **not** need TensorFlow, Transformers or Lib
 | `MOCK_CHATBOT` | Replies and tips | 4 |
 | `MOCK_DB` | History, dashboard, delete | 5 |
 
-> **Right now:** FE-001 to FE-025 are built and merged. FE-026 (screenshots and the 2-minute backup video) has its screenshots; the video is still to be recorded. See [Status](#status--what-is-finished-and-what-is-left).
+> **Right now:** FE-001 to FE-026 are built and merged. See [Status](#status--what-is-finished-and-what-is-left).
 
 ## Contract cheat sheet
 
@@ -188,7 +188,7 @@ Tick a box only when the feature meets the **Definition of Done** below, and upd
 
 ### Sprint 6 — Integration and polish → `v1.0` · Defense 3 · [sprint file](sprints/sprint-6.md)
 - [x] FE-025 UI polish and accessibility (Should, M)
-- [ ] FE-026 Screenshots and demo video (Must, S)
+- [x] FE-026 Screenshots and demo video (Must, S)
 - [ ] Later: FE-027 Dark mode (Could, S) — only if time remains
 
 **Progress: 25 of 26 planned features done** (FE-001…FE-026; FE-027 is "Later").
