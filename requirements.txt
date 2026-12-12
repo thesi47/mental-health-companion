@@ -1,23 +1,26 @@
 # Each person edits ONLY their own block. Keep the blocks separate to avoid merge conflicts.
-# Versions are intentionally unpinned for now; pin them once both laptops work (Sprint 6).
+# Backend block: pinned (Sprint 6). Frontend block: still unpinned, its owner pins it.
 
 # ===== backend =====
-python-dotenv
-pandas
-numpy
-scikit-learn
-joblib
-pytest
-# Uncomment each group when its sprint starts (heavy installs; frontend laptop does not need them):
-# -- Sprint 1: text emotion (DistilBERT inference) --
-# transformers
-# torch
-# -- Sprint 2: speech emotion --
-# librosa
-# soundfile
-# tensorflow
-# -- Sprint 5: database (pick one MySQL driver and note it in the decision log) --
-pymysql
+# Pinned on 2026-12-12 to the versions the backend laptop ran the checks with
+# (Python 3.12, Windows; notebooks 08 and 09 passed on these versions).
+python-dotenv==1.2.4
+pandas==3.1.1
+numpy==2.5.5
+scikit-learn==1.9.1
+joblib==1.6.0
+pytest==9.2.0
+# Database driver (decision: PyMySQL). If a login fails with "'cryptography' package is required",
+# install it too: pip install cryptography
+pymysql==1.2.4
+# Real models only (MOCK_TEXT / MOCK_SPEECH = false). Heavy installs; the frontend laptop does not need them.
+# -- text emotion: DistilBERT, used in the Colab notebook (the saved baseline needs only scikit-learn) --
+# transformers==5.24.1
+# torch==2.15.0
+# -- speech emotion --
+# librosa==1.0.1
+# soundfile==0.14.0
+# tensorflow==2.21.0
 
 # ===== frontend =====
 streamlit
