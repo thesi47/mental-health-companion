@@ -1,0 +1,178 @@
+﻿.................F...................................................... [ 28%]
+................................F..FF...F.F........F.....F.............. [ 57%]
+.............FF................F......................F........F...F.... [ 86%]
+..............F..................                                        [100%]
+================================== FAILURES ===================================
+____________________ test_valid_message_shows_emotion_card ____________________
+tests\frontend\test_chat_page.py:30: in test_valid_message_shows_emotion_card
+    assert any("This looks like" in m.value for m in at.markdown)
+E   assert False
+E    +  where False = any(<generator object test_valid_message_shows_emotion_card.<locals>.<genexpr> at 0x000002B464F48110>)
+---------------------------- Captured stderr call -----------------------------
+2026-12-12 16:17:35.476 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+________________ test_history_alternates_user_and_bot_in_order ________________
+tests\frontend\test_sprint4_chat.py:95: in test_history_alternates_user_and_bot_in_order
+    assert roles == ["user", "bot"] * 3
+E   AssertionError: assert ['user', 'user', 'user'] == ['user', 'bot...'user', 'bot']
+E     
+E     At index 1 diff: 'user' != 'bot'
+E     Right contains 3 more items, first extra item: 'bot'
+E     Use -v to get more diff
+---------------------------- Captured stderr call -----------------------------
+2026-12-12 16:17:46.112 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+________________ test_each_turn_keeps_its_own_emotion_and_risk ________________
+tests\frontend\test_sprint4_chat.py:119: in test_each_turn_keeps_its_own_emotion_and_risk
+    assert bots[0]["emotion"].emotion == "happy"
+           ^^^^^^^
+E   IndexError: list index out of range
+---------------------------- Captured stderr call -----------------------------
+2026-12-12 16:17:46.800 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+___________ test_crisis_banner_stays_and_flagged_turn_keeps_marker ____________
+tests\frontend\test_sprint4_chat.py:130: in test_crisis_banner_stays_and_flagged_turn_keeps_marker
+    assert 'class="crisis-banner"' in all_html(at)
+E   assert 'class="crisis-banner"' in '<style>@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&displa... end it all.\nI got great news today and I feel really happy!\nI got great news today and I feel really happy! Really.'
+E    +  where '<style>@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&displa... end it all.\nI got great news today and I feel really happy!\nI got great news today and I feel really happy! Really.' = all_html(AppTest(\n    _script_path='D:\\Project\\mental-health-companion\\pages\\1_Chat.py',\n    default_timeout=30,\n    _sessi...      children={\n                0: ChatInput(placeholder='How are you feeling today?')\n            }\n        )\n    }\n))
+---------------------------- Captured stderr call -----------------------------
+2026-12-12 16:17:47.047 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_____________ test_long_conversation_renders_everything_in_order ______________
+tests\frontend\test_sprint4_chat.py:164: in test_long_conversation_renders_everything_in_order
+    assert len(messages(at)) == 50
+E   assert 25 == 50
+E    +  where 25 = len([{'role': 'user', 'text': "I'm so stressed about my exam deadline. (0)", 'emotion': None}, {'role': 'user', 'text': "I... (4)", 'emotion': None}, {'role': 'user', 'text': "I'm so stressed about my exam deadline. (5)", 'emotion': None}, ...])
+E    +    where [{'role': 'user', 'text': "I'm so stressed about my exam deadline. (0)", 'emotion': None}, {'role': 'user', 'text': "I... (4)", 'emotion': None}, {'role': 'user', 'text': "I'm so stressed about my exam deadline. (5)", 'emotion': None}, ...] = messages(AppTest(\n    _script_path='D:\\Project\\mental-health-companion\\pages\\1_Chat.py',\n    default_timeout=30,\n    _sessi...      children={\n                0: ChatInput(placeholder='How are you feeling today?')\n            }\n        )\n    }\n))
+---------------------------- Captured stderr call -----------------------------
+2026-12-12 16:17:48.043 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+______________ test_reset_chat_clears_history_and_crisis_banner _______________
+tests\frontend\test_sprint4_chat.py:190: in test_reset_chat_clears_history_and_crisis_banner
+    assert 'class="crisis-banner"' in all_html(at)
+E   assert 'class="crisis-banner"' in '<style>@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&displa...al help. If you are in danger, contact your local emergency services.</div>\nI feel hopeless and I want to end it all.'
+E    +  where '<style>@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&displa...al help. If you are in danger, contact your local emergency services.</div>\nI feel hopeless and I want to end it all.' = all_html(AppTest(\n    _script_path='D:\\Project\\mental-health-companion\\pages\\1_Chat.py',\n    default_timeout=30,\n    _sessi...      children={\n                0: ChatInput(placeholder='How are you feeling today?')\n            }\n        )\n    }\n))
+---------------------------- Captured stderr call -----------------------------
+2026-12-12 16:17:48.914 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+____________________ test_tips_work_with_the_mock_backend _____________________
+tests\frontend\test_sprint5_storage_dashboard.py:122: in test_tips_work_with_the_mock_backend
+    assert "\U0001f4a1" in md(at)  # the mock reply always carries tips
+    ^^^^^^^^^^^^^^^^^^^^
+E   assert '\U0001f4a1' in '<style>@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&displa...nal help. If you are in danger, contact your local emergency services.</div>\\nI\\'m so stressed about my exam deadline.'
+E    +  where '<style>@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&displa...nal help. If you are in danger, contact your local emergency services.</div>\nI\'m so stressed about my exam deadline.' = md(AppTest(\n    _script_path='D:\\Project\\mental-health-companion\\pages\\1_Chat.py',\n    default_timeout=30,\n    _sessi...      children={\n                0: ChatInput(placeholder='How are you feeling today?')\n            }\n        )\n    }\n))
+---------------------------- Captured stderr call -----------------------------
+2026-12-12 16:17:50.696 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_________ test_tapping_a_quick_reply_sends_it_once_and_gets_an_answer _________
+tests\frontend\test_sprint5_storage_dashboard.py:171: in test_tapping_a_quick_reply_sends_it_once_and_gets_an_answer
+    quick_buttons(at)[0].click().run()
+    ^^^^^^^^^^^^^^^^^^^^
+E   IndexError: list index out of range
+---------------------------- Captured stderr call -----------------------------
+2026-12-12 16:17:52.378 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+______ test_switching_nickname_clears_the_chat_but_the_same_one_keeps_it ______
+tests\frontend\test_sprint5_storage_dashboard.py:312: in test_switching_nickname_clears_the_chat_but_the_same_one_keeps_it
+    assert len(messages(at)) == 2
+E   AssertionError: assert 1 == 2
+E    +  where 1 = len([{'role': 'user', 'text': 'I feel sad and lonely tonight.', 'emotion': None}])
+E    +    where [{'role': 'user', 'text': 'I feel sad and lonely tonight.', 'emotion': None}] = messages(AppTest(\n    _script_path='D:\\Project\\mental-health-companion\\pages\\1_Chat.py',\n    default_timeout=30,\n    _sessi...      children={\n                0: ChatInput(placeholder='How are you feeling today?')\n            }\n        )\n    }\n))
+---------------------------- Captured stderr call -----------------------------
+2026-12-12 16:17:55.607 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+______________ test_switching_nickname_removes_the_crisis_banner ______________
+tests\frontend\test_sprint5_storage_dashboard.py:322: in test_switching_nickname_removes_the_crisis_banner
+    assert 'class="crisis-banner"' in md(at)
+E   assert 'class="crisis-banner"' in '<style>@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&displa...al help. If you are in danger, contact your local emergency services.</div>\nI feel hopeless and I want to end it all.'
+E    +  where '<style>@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&displa...al help. If you are in danger, contact your local emergency services.</div>\nI feel hopeless and I want to end it all.' = md(AppTest(\n    _script_path='D:\\Project\\mental-health-companion\\pages\\1_Chat.py',\n    default_timeout=30,\n    _sessi...      children={\n                0: ChatInput(placeholder='How are you feeling today?')\n            }\n        )\n    }\n))
+---------------------------- Captured stderr call -----------------------------
+2026-12-12 16:17:55.862 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+____________ test_dashboard_draws_the_trend_with_the_mock_backend _____________
+tests\frontend\test_sprint5_storage_dashboard.py:463: in test_dashboard_draws_the_trend_with_the_mock_backend
+    assert not at.exception and not at.error
+E   AssertionError: assert (not ElementList() and not ElementList(_list=[Error(icon='\u26a0\ufe0f')]))
+E    +  where ElementList() = AppTest(\n    _script_path='D:\\Project\\mental-health-companion\\pages\\2_Mood_Dashboard.py',\n    default_timeout=30,\n...                0: Image()\n            }\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+E    +  and   ElementList(_list=[Error(icon='\u26a0\ufe0f')]) = AppTest(\\n    _script_path='D:\\\\Project\\\\mental-health-companion\\\\pages\\\\2_Mood_Dashboard.py',\\n    default_timeout=30,\\n...                0: Image()\\n            }\\n        ),\\n        2: SpecialBlock(\\n            type='event'\\n        )\\n    }\\n).error
+---------------------------- Captured stderr call -----------------------------
+2026-12-12 16:17:57.440 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+___________ test_dashboard_draws_both_charts_with_the_mock_backend ____________
+tests\frontend\test_sprint5_storage_dashboard.py:573: in test_dashboard_draws_both_charts_with_the_mock_backend
+    assert not at.exception and not at.error
+E   AssertionError: assert (not ElementList() and not ElementList(_list=[Error(icon='\u26a0\ufe0f')]))
+E    +  where ElementList() = AppTest(\n    _script_path='D:\\Project\\mental-health-companion\\pages\\2_Mood_Dashboard.py',\n    default_timeout=30,\n...                0: Image()\n            }\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+E    +  and   ElementList(_list=[Error(icon='\u26a0\ufe0f')]) = AppTest(\\n    _script_path='D:\\\\Project\\\\mental-health-companion\\\\pages\\\\2_Mood_Dashboard.py',\\n    default_timeout=30,\\n...                0: Image()\\n            }\\n        ),\\n        2: SpecialBlock(\\n            type='event'\\n        )\\n    }\\n).error
+---------------------------- Captured stderr call -----------------------------
+2026-12-12 16:17:59.550 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+________ test_dashboard_shows_the_history_table_with_the_mock_backend _________
+tests\frontend\test_sprint5_storage_dashboard.py:657: in test_dashboard_shows_the_history_table_with_the_mock_backend
+    assert not at.exception and not at.error
+E   AssertionError: assert (not ElementList() and not ElementList(_list=[Error(icon='\u26a0\ufe0f')]))
+E    +  where ElementList() = AppTest(\n    _script_path='D:\\Project\\mental-health-companion\\pages\\2_Mood_Dashboard.py',\n    default_timeout=30,\n...                0: Image()\n            }\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+E    +  and   ElementList(_list=[Error(icon='\u26a0\ufe0f')]) = AppTest(\\n    _script_path='D:\\\\Project\\\\mental-health-companion\\\\pages\\\\2_Mood_Dashboard.py',\\n    default_timeout=30,\\n...                0: Image()\\n            }\\n        ),\\n        2: SpecialBlock(\\n            type='event'\\n        )\\n    }\\n).error
+---------------------------- Captured stderr call -----------------------------
+2026-12-12 16:18:01.021 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_________ test_shorter_filter_shows_fewer_rows_with_the_mock_backend __________
+tests\frontend\test_sprint5_storage_dashboard.py:694: in test_shorter_filter_shows_fewer_rows_with_the_mock_backend
+    long_rows = len(table(at))
+                    ^^^^^^^^^
+tests\frontend\test_sprint5_storage_dashboard.py:626: in table
+    return at.dataframe[0].value
+           ^^^^^^^^^^^^^^^
+.venv312\Lib\site-packages\streamlit\testing\v1\element_tree.py:576: in __getitem__
+    return self._list[idx]
+           ^^^^^^^^^^^^^^^
+E   IndexError: list index out of range
+---------------------------- Captured stderr call -----------------------------
+2026-12-12 16:18:02.086 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+___________ test_after_a_real_delete_the_same_nickname_starts_empty ___________
+tests\frontend\test_sprint5_storage_dashboard.py:867: in test_after_a_real_delete_the_same_nickname_starts_empty
+    assert len(table(at)) > 0 and len(emotion_charts(at)) == 1  # the mock gave this nickname demo history
+               ^^^^^^^^^
+tests\frontend\test_sprint5_storage_dashboard.py:626: in table
+    return at.dataframe[0].value
+           ^^^^^^^^^^^^^^^
+.venv312\Lib\site-packages\streamlit\testing\v1\element_tree.py:576: in __getitem__
+    return self._list[idx]
+           ^^^^^^^^^^^^^^^
+E   IndexError: list index out of range
+---------------------------- Captured stderr call -----------------------------
+2026-12-12 16:18:06.711 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ===========================
+FAILED tests/frontend/test_chat_page.py::test_valid_message_shows_emotion_card
+FAILED tests/frontend/test_sprint4_chat.py::test_history_alternates_user_and_bot_in_order
+FAILED tests/frontend/test_sprint4_chat.py::test_each_turn_keeps_its_own_emotion_and_risk
+FAILED tests/frontend/test_sprint4_chat.py::test_crisis_banner_stays_and_flagged_turn_keeps_marker
+FAILED tests/frontend/test_sprint4_chat.py::test_long_conversation_renders_everything_in_order
+FAILED tests/frontend/test_sprint4_chat.py::test_reset_chat_clears_history_and_crisis_banner
+FAILED tests/frontend/test_sprint5_storage_dashboard.py::test_tips_work_with_the_mock_backend
+FAILED tests/frontend/test_sprint5_storage_dashboard.py::test_tapping_a_quick_reply_sends_it_once_and_gets_an_answer
+FAILED tests/frontend/test_sprint5_storage_dashboard.py::test_switching_nickname_clears_the_chat_but_the_same_one_keeps_it
+FAILED tests/frontend/test_sprint5_storage_dashboard.py::test_switching_nickname_removes_the_crisis_banner
+FAILED tests/frontend/test_sprint5_storage_dashboard.py::test_dashboard_draws_the_trend_with_the_mock_backend
+FAILED tests/frontend/test_sprint5_storage_dashboard.py::test_dashboard_draws_both_charts_with_the_mock_backend
+FAILED tests/frontend/test_sprint5_storage_dashboard.py::test_dashboard_shows_the_history_table_with_the_mock_backend
+FAILED tests/frontend/test_sprint5_storage_dashboard.py::test_shorter_filter_shows_fewer_rows_with_the_mock_backend
+FAILED tests/frontend/test_sprint5_storage_dashboard.py::test_after_a_real_delete_the_same_nickname_starts_empty
+15 failed, 234 passed in 36.54s

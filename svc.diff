@@ -1,0 +1,72 @@
+﻿diff --git a/src/services.py b/src/services.py
+index e3a35547..07836038 100644
+--- a/src/services.py
++++ b/src/services.py
+@@ -51,6 +51,7 @@ __all__ = [
+ ]
+ 
+ _MAX_DAYS = 365
++_ERR_BAD_INPUT = "Something went wrong with that message. Please try again."
+ 
+ 
+ # --- helpers ---------------------------------------------------------------------------
+@@ -62,16 +63,31 @@ def _real(module_path: str, name: str):
+         raise ServiceError(ERR_FEATURE_UNAVAILABLE) from exc
+ 
+ 
++def _utf8_safe(value: str) -> str:
++    """Replace characters that cannot be written as UTF-8 (lone surrogates from a broken paste)."""
++    return value.encode("utf-8", "replace").decode("utf-8")
++
++
+ def _clean_user_id(user_id) -> str:
+     if not isinstance(user_id, str) or not user_id.strip():
+         raise ServiceError(ERR_EMPTY_USER_ID)
+-    return user_id.strip()
++    return _utf8_safe(user_id).strip()
+ 
+ 
+ def _clean_text(text) -> str:
+     if not isinstance(text, str) or not text.strip():
+         raise ServiceError(ERR_EMPTY_TEXT)
+-    return text.strip()
++    return _utf8_safe(text).strip()
++
++
++def _check_emotion(emotion) -> None:
++    if not isinstance(emotion, EmotionResult):
++        raise ServiceError(_ERR_BAD_INPUT)
++
++
++def _check_risk(risk) -> None:
++    if not isinstance(risk, RiskResult):
++        raise ServiceError(_ERR_BAD_INPUT)
+ 
+ 
+ def _clean_days(days) -> int:
+@@ -132,7 +148,7 @@ def _process_message(user_id: str, text: str | None, audio_path: str | None) ->
+         raise ServiceError(ERR_EMPTY_TEXT)
+ 
+     if has_text:
+-        text = text.strip()
++        text = _clean_text(text)
+         emotion = analyze_text(text)
+         risk = calculate_risk(user_id, emotion)
+         crisis = check_crisis(text)
+@@ -181,6 +197,7 @@ def get_audio_preview_data(audio_path: str) -> dict:
+ 
+ def calculate_risk(user_id: str, emotion: EmotionResult) -> RiskResult:
+     user_id = _clean_user_id(user_id)
++    _check_emotion(emotion)
+     if settings.MOCK_RISK:
+         return mock_data.risk_for(emotion, history_store.last_score(user_id))
+     return _real("src.risk_scoring.scorer", "calculate_risk")(user_id, emotion)
+@@ -195,6 +212,8 @@ def check_crisis(text: str) -> CrisisResult:
+ 
+ def get_reply(user_id: str, emotion: EmotionResult, risk: RiskResult) -> BotReply:
+     user_id = _clean_user_id(user_id)
++    _check_emotion(emotion)
++    _check_risk(risk)
+     if settings.MOCK_CHATBOT:
+         return mock_data.reply_for(emotion, risk)
+     return _real("src.chatbot.response_generator", "get_reply")(user_id, emotion, risk)

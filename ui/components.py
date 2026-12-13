@@ -7,6 +7,7 @@ import html
 from pathlib import Path
 
 import streamlit as st
+from ui_theme import apply_theme, glass_container, theme_toggle
 
 from ui.helplines import EMERGENCY_LINE, load_helplines
 
@@ -84,6 +85,8 @@ def setup_page(title: str) -> None:
         page_icon=str(LOGO_PATH) if LOGO_PATH.exists() else "💬",
         layout="centered",
     )
+apply_theme()
+theme_toggle()
     load_css()
     if LOGO_PATH.exists():
         st.sidebar.image(str(LOGO_PATH), width=72)
@@ -235,7 +238,7 @@ def tip_cards(tips, expanded: bool = True) -> None:
 
     def draw() -> None:
         for tip in items:
-            with st.container(border=True):
+            with glass_container():
                 st.markdown("💡 " + tip.replace("$", "\\$"))
 
     if expanded:
