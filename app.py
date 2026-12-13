@@ -1,18 +1,11 @@
-"""Streamlit entry point. Files in pages/ appear in the sidebar by numeric prefix."""
+"""Home page: the full web UI (chat, voice, insights, resources).
+
+The page is a Streamlit custom component (ui/serein/dist). Its source lives in webui_src/.
+"""
 import streamlit as st
 
-from ui.components import APP_NAME, setup_page
+st.set_page_config(page_title="AI-Based Mental Health Companion", page_icon="🌿", layout="wide", initial_sidebar_state="collapsed")
 
-setup_page("Home")
+from ui.serein_bridge import render_app  # noqa: E402
 
-st.title(APP_NAME)
-st.write(
-    "A place to put how you feel into words or voice, and get calm, supportive "
-    "suggestions in return."
-)
-
-st.subheader("Where to go")
-st.page_link("pages/1_Chat.py", label="Chat: tell us how you are feeling")
-st.page_link("pages/2_Mood_Dashboard.py", label="Mood dashboard: see how your mood changes over time")
-st.page_link("pages/3_Resources.py", label="Resources: where to find help")
-st.page_link("pages/4_Model_Results.py", label="Model results: how well the analysis works")
+render_app()
